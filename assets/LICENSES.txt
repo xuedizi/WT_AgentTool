@@ -1,0 +1,123 @@
+Microsoft Rocketbox Avatar Library
+Copyright (c) 2020 Microsoft
+Source: https://github.com/microsoft/Microsoft-Rocketbox
+GLB conversion: https://huggingface.co/datasets/codepawl/rocketbox-avatars-glb
+Converted by CodePawl. This project is not made or endorsed by Microsoft.
+Project modifications: offline meshopt decompression, unused morph target removal;
+original procedural sample motion and runtime integration.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Current companion models supplied for the project (assets/characters/Girl01.glb through Girl03.glb).
+Girl01 — Bailarina sexy, SALOMON13, https://sketchfab.com/3d-models/bailarina-sexy-4ec50fd369b640ba9dcd7947b169e0ab
+Girl02 — Crimson Velvet Corset, Its.-.hannah, https://sketchfab.com/3d-models/crimson-velvet-corset-a5920a5a71d64a4a9ef24d17e8a3395c
+Girl03 — Crimson Velvet Diva, Its.-.hannah, https://sketchfab.com/3d-models/crimson-velvet-diva-8ac355f433334bfda580384b0aeeac24
+Each source GLB identifies its license as SKETCHFAB Standard (https://sketchfab.com/licenses).
+Runtime preparation includes normalization, mesh and texture optimization, skinning and animation. The matching preview images in assets/portraits were supplied alongside the models.
+
+Earlier MakeHuman adult companions (assets/characters/luna.glb, iris.glb, coco.glb)
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+Core hm08 mesh / targets / skin / hair / eyes / eyebrows / eyelashes: MakeHuman Community. Original core attribution: (c) 2020 Data Collection AB, Joel Palmius, Jonas Hauquier; explicitly released under CC0 in the source headers.
+Selected dresses (camisole/full skirt, midi halter, knee-length halter, keyhole neck, fluted skirt halter, shift) and ballet flats: Margaret Toigo / MRT, CC0 (asset source notices retained in art-sources/makehuman).
+Source/license: https://www.makehumancommunity.org/about/license.html
+System pack: https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+Dress pack: https://static.makehumancommunity.org/assets/assetpacks/dress01.html
+Shoes pack: https://static.makehumancommunity.org/assets/assetpacks/shoes01.html
+Changes: adult Asian-female and local oval-face sculpt; garment fitting; separate 1K face / 512 body textures; four-weight normalization; compatibility bone names; self-contained GLB export. Face albedo retouched using OpenAI built-in image generation from the CC0 skin texture; prompt and source crop retained in art-sources/companions/luna/face-texture-v2.provenance.json. This is an editable production draft, not a scan or final likeness.
+Additional changes: individual face-target recipes, collarbone/shoulder hair shaping, short/long wave shaping, project-authored compact nape bun geometry and head attachment. Recipes and individual source files are recorded in art-sources/companions/<id>/provenance.json. Formal application registration does not imply final art or mobile acceptance.
+MPFB tool source is GPL-3.0-or-later and is kept under tools/, not distributed in the web application. Generated core assets are CC0.
+
+Environment albedo assets: assets/textures/walnut.png, stone.png, carpet.png.
+Created using OpenAI built-in image generation for this project; these are generated diffuse color maps, not scans or a measured physical material set. Stone/carpet prompts, original images and deterministic 1024-square sips resizing are recorded in art-sources/environment/provenance.json. Original walnut generation prompt and pre-resize image are retained alongside it. Micro-normal patterns, architectural details and surface settings are project-authored code.
+
+Original lounge dance instrumentals (assets/music/afterglow.mp3, lowlight.mp3, sidewalk.mp3).
+夜航霓虹 / Afterglow (120 BPM), 低频来信 / Lowlight (128 BPM), 街角放克 / Sidewalk (132 BPM).
+Original melodies, arrangements, synthesized instruments and percussion created for the KTV project. All musical sounds are synthesized from oscillators and deterministic noise with scripts/art/build_dance_tracks.py. No third-party recordings or samples. The three recordings and compositions are released under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/).
+
+Background playlist (assets/music/background/)
+Recordings by Josh Woodward. Unmodified MP3 files, CC BY 3.0.
+License: https://creativecommons.org/licenses/by/3.0/
+
+The Wake — https://archive.org/details/jamendo-112820
+I Will Not Let You Let Me Down — i-will-not-let-you-let-me-down.mp3
+This Is Everything — this-is-everything.mp3
+Hollow Grove — hollow-grove.mp3
+Crazy Glue — crazy-glue.mp3
+Lafayette — lafayette.mp3
+Oh Mallory — oh-mallory.mp3
+Invisible Light — invisible-light.mp3
+Water in the Creek — water-in-the-creek.mp3
+Little Tomcat — little-tomcat.mp3
+Golden Sunrise — golden-sunrise.mp3
+
+Addressed to the Stars — https://archive.org/details/jamendo-158415
+Release — release.mp3
+Knock — knock.mp3
+After the Flames — after-the-flames.mp3
+My Favorite Regret — my-favorite-regret.mp3
+Perfect — perfect.mp3
+The Nest — the-nest.mp3
+Words Fall Apart — words-fall-apart.mp3
+With a Whimper — with-a-whimper.mp3
+Bloom — bloom.mp3
+Too Many Valleys — too-many-valleys.mp3
+
+Priority rock and punk playlist (assets/music/background/)
+Unmodified MP3 recordings. Each file carries CC BY 3.0 in its copyright tag.
+License: https://creativecommons.org/licenses/by/3.0/
+
+Vitne — Neon — https://archive.org/details/jamendo-147053
+Songs by Joseph Kimbrell. Royal Nights and Cruisin' written by Joseph Kimbrell and Alex Goss.
+Album credits: https://vitne.bandcamp.com/album/neon-album
+Destroyer — destroyer.mp3
+Nasty Habit — nasty-habit.mp3
+Royal Nights — royal-nights.mp3
+Cruisin' — cruisin.mp3
+I'm Feeling Deadly — i-m-feeling-deadly.mp3
+To The Sky — to-the-sky.mp3
+Lick You Up — lick-you-up.mp3
+
+Shearer — Duck On Cover — https://archive.org/details/jamendo-121486
+Warmachine — warmachine.mp3
+Without Your Ghost — without-your-ghost.mp3
+No Love — no-love.mp3
+Nothing To Keep Me — nothing-to-keep-me.mp3
+Insides Outsides — insides-outsides.mp3
+The Future Is Lost — the-future-is-lost.mp3
+Julia — julia.mp3
+Mindset — mindset.mp3
+Miniscule — miniscule.mp3
+
+Melodic In Fusion — start somewhere — https://archive.org/details/jamendo-122196
+EmptyV — emptyv.mp3
+Don't Count On Me — don-t-count-on-me.mp3
+The Future Is The Past — the-future-is-the-past.mp3
+
+Vitne — Lost and Found — https://archive.org/details/jamendo-147046
+Lost and Found — lost-and-found.mp3
+
+Beibei (characters/beibei.glb and portraits/beibei.png)
+Adapted for this project from Lin, fitted to the user-supplied video.
+Base assets: MakeHuman hm08, MPFB and MakeHuman system assets, CC0 1.0.
+Data Collection AB, Joel Palmius and Jonas Hauquier (2020). Boots by MRT.
+The base asset license does not cover the reference video or likeness.
+The moonrise music cue is synthesized by scripts/art/build_dance_tracks.py.

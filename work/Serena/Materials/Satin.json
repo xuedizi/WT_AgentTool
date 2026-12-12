@@ -1,0 +1,32 @@
+{
+  "baseColorLinear": {
+    "Garnet": [
+      0.39,
+      0.009,
+      0.043
+    ],
+    "Midnight": [
+      0.014,
+      0.018,
+      0.054
+    ],
+    "Jade": [
+      0.006,
+      0.175,
+      0.136
+    ]
+  },
+  "normal": "Satin-Normal.png",
+  "ORM": "Satin-ORM.png",
+  "normalScale": 0.48,
+  "sheen": {
+    "KHR_materials_sheen": {
+      "sheenColorFactor": [
+        0.24,
+        0.115,
+        0.105
+      ],
+      "sheenRoughnessFactor": 0.39
+    }
+  }
+}

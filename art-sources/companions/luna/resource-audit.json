@@ -1,0 +1,57 @@
+{
+  "id": "luna",
+  "name": "露娜",
+  "status": "technical-pass",
+  "url": "./assets/characters/luna.glb",
+  "bytes": 5592412,
+  "vertices": 26643,
+  "triangles": 44182,
+  "bones": 52,
+  "morphTargets": 5,
+  "images": [
+    {
+      "index": 0,
+      "mime": "image/png",
+      "width": 512,
+      "height": 512,
+      "compressedBytes": 316254
+    },
+    {
+      "index": 1,
+      "mime": "image/png",
+      "width": 1024,
+      "height": 1024,
+      "compressedBytes": 1393209
+    },
+    {
+      "index": 2,
+      "mime": "image/png",
+      "width": 1024,
+      "height": 1024,
+      "compressedBytes": 1037894
+    },
+    {
+      "index": 3,
+      "mime": "image/png",
+      "width": 512,
+      "height": 512,
+      "compressedBytes": 243910
+    },
+    {
+      "index": 4,
+      "mime": "image/png",
+      "width": 512,
+      "height": 512,
+      "compressedBytes": 101896
+    },
+    {
+      "index": 5,
+      "mime": "image/png",
+      "width": 256,
+      "height": 256,
+      "compressedBytes": 48045
+    }
+  ],
+  "textureRGBAWithMipsBytes": 15728640,
+  "problems": []
+}

@@ -1,0 +1,217 @@
+{
+  "character": "luna",
+  "status": "draft",
+  "faceRevision": 2,
+  "license": "CC0-1.0",
+  "notice": "Luna draft: derived from MakeHuman hm08 and MPFB core assets (CC0 1.0), MakeHuman system assets (CC0) and Dress_Camisole_Full_Skirt by Margaret Toigo / MRT (CC0). Original core attribution: Data Collection AB, Joel Palmius, Jonas Hauquier (2020). Source asset license: https://creativecommons.org/publicdomain/zero/1.0/ . Source: https://www.makehumancommunity.org/about/license.html . Face albedo retouched using OpenAI image generation; source texture remains CC0. Skeleton compatibility names and original procedural motion are project-authored. Not a scanned person. Art refinement and device acceptance remain pending.",
+  "source": "MakeHuman hm08/MPFB 2.0.18 + system assets + CC0 dress01/shoes01",
+  "recipe": [
+    [
+      "macrodetails/asian-female-young",
+      0.9
+    ],
+    [
+      "macrodetails/caucasian-female-young",
+      0.1
+    ],
+    [
+      "macrodetails/universal-female-young-averagemuscle-averageweight",
+      0.8
+    ],
+    [
+      "macrodetails/universal-female-young-averagemuscle-minweight",
+      0.2
+    ],
+    [
+      "head/head-oval",
+      0.42
+    ],
+    [
+      "head/head-scale-horiz-decr",
+      0.12
+    ],
+    [
+      "head/head-scale-vert-decr",
+      0.18
+    ],
+    [
+      "chin/chin-bones-decr",
+      0.55
+    ],
+    [
+      "chin/chin-width-decr",
+      0.18
+    ],
+    [
+      "chin/chin-prominent-decr",
+      0.08
+    ],
+    [
+      "chin/chin-height-decr",
+      0.14
+    ],
+    [
+      "eyebrows/eyebrows-angle-up",
+      0.35
+    ],
+    [
+      "eyebrows/eyebrows-trans-up",
+      0.06
+    ],
+    [
+      "nose/nose-width1-decr",
+      0.14
+    ],
+    [
+      "nose/nose-width2-decr",
+      0.18
+    ],
+    [
+      "nose/nose-width3-decr",
+      0.25
+    ],
+    [
+      "nose/nose-nostrils-width-decr",
+      0.18
+    ],
+    [
+      "nose/nose-point-width-decr",
+      0.14
+    ],
+    [
+      "nose/nose-volume-decr",
+      0.08
+    ],
+    [
+      "nose/nose-point-up",
+      0.04
+    ],
+    [
+      "nose/nose-scale-vert-decr",
+      0.2
+    ],
+    [
+      "mouth/mouth-scale-horiz-decr",
+      0.06
+    ],
+    [
+      "mouth/mouth-upperlip-volume-incr",
+      0.08
+    ],
+    [
+      "mouth/mouth-lowerlip-volume-incr",
+      0.04
+    ],
+    [
+      "mouth/mouth-angles-up",
+      0.04
+    ],
+    [
+      "mouth/mouth-trans-up",
+      0.18
+    ],
+    [
+      "cheek/l-cheek-bones-decr",
+      0.18
+    ],
+    [
+      "cheek/l-cheek-inner-incr",
+      0.1
+    ],
+    [
+      "eyes/l-eye-height2-incr",
+      0.12
+    ],
+    [
+      "eyes/l-eye-scale-incr",
+      0.06
+    ],
+    [
+      "eyes/l-eye-bag-decr",
+      0.2
+    ],
+    [
+      "cheek/r-cheek-bones-decr",
+      0.18
+    ],
+    [
+      "cheek/r-cheek-inner-incr",
+      0.1
+    ],
+    [
+      "eyes/r-eye-height2-incr",
+      0.12
+    ],
+    [
+      "eyes/r-eye-scale-incr",
+      0.06
+    ],
+    [
+      "eyes/r-eye-bag-decr",
+      0.2
+    ]
+  ],
+  "height": 1.7,
+  "morphs": [
+    "AA_VI_10_aa",
+    "AK_09_EyeBlinkLeft",
+    "AK_10_EyeBlinkRight",
+    "AK_44_MouthSmileLeft",
+    "AK_45_MouthSmileRight"
+  ],
+  "bones": 52,
+  "bodyTriangles": 19590,
+  "parts": [
+    {
+      "name": "dress",
+      "source": "art-sources/makehuman/dress01/clothes/toigo_camisole_dress_with_full_skirt/toigo_camisole_dress_with_full_skirt.mhclo",
+      "vertices": 6467,
+      "triangles": 10792
+    },
+    {
+      "name": "hair",
+      "source": "art-sources/makehuman/system/hair/long01/long01.mhclo",
+      "vertices": 3314,
+      "triangles": 4108
+    },
+    {
+      "name": "eyes",
+      "source": "art-sources/makehuman/system/eyes/low-poly/low-poly.mhclo",
+      "vertices": 96,
+      "triangles": 172
+    },
+    {
+      "name": "eyebrows",
+      "source": "art-sources/makehuman/system/eyebrows/eyebrow004/eyebrow004.mhclo",
+      "vertices": 126,
+      "triangles": 192
+    },
+    {
+      "name": "eyelashes",
+      "source": "art-sources/makehuman/system/eyelashes/eyelashes01/eyelashes01.mhclo",
+      "vertices": 250,
+      "triangles": 368
+    },
+    {
+      "name": "shoes",
+      "source": "art-sources/makehuman/shoes01/clothes/toigo_ballet_flats/toigo_ballet_flats.mhclo",
+      "vertices": 5694,
+      "triangles": 8960
+    }
+  ],
+  "file": "assets/characters/luna-draft.glb",
+  "bytes": 5592176,
+  "sha256": "e9563dc4b30eb940fb7df319036017dbc2085326123dbe1f665082dcd81b2a62",
+  "limitations": [
+    "Original procedural motion, not mocap",
+    "Draft dress skinning needs sitting inspection",
+    "No mobile performance acceptance",
+    "No claim of matching the concept portrait exactly"
+  ],
+  "faceTexture": {
+    "sourceLicense": "CC0-1.0",
+    "editTool": "OpenAI built-in image_gen",
+    "provenance": "art-sources/companions/luna/face-texture-v2.provenance.json",
+    "sha256": "1746f74bb5dd271e4c1eaee07124ba5ecaf16cca562061bf9c31d7139aaf3e08"
+  }
+}

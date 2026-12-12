@@ -1,0 +1,41 @@
+{
+  "engine": "8.0.0",
+  "backend": "NullEngine",
+  "scope": "真实PBR材质/网格/阴影登记/明暗与合影切换；不加载颜色贴图、不验证GPU画面或手机性能",
+  "normalMeshes": 90,
+  "photoMeshes": 58,
+  "normalTriangles": 25824,
+  "surfaces": [
+    "paint",
+    "stone",
+    "carpet",
+    "wood",
+    "metal",
+    "leather",
+    "light",
+    "acoustic",
+    "glass",
+    "ceiling"
+  ],
+  "textures": [
+    {
+      "name": "walnut",
+      "bytes": 1339132,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "name": "stone",
+      "bytes": 1371079,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "name": "carpet",
+      "bytes": 2038349,
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "estimatedColorTextureRGBAWithMipsBytes": 16777216
+}

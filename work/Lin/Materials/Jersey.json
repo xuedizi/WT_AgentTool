@@ -1,0 +1,32 @@
+{
+  "baseColorLinear": {
+    "Slate": [
+      0.039,
+      0.043,
+      0.081
+    ],
+    "Garnet": [
+      0.235,
+      0.011,
+      0.035
+    ],
+    "Jade": [
+      0.006,
+      0.175,
+      0.136
+    ]
+  },
+  "normal": "Jersey-Normal.png",
+  "ORM": "Jersey-ORM.png",
+  "normalScale": 0.48,
+  "sheen": {
+    "KHR_materials_sheen": {
+      "sheenColorFactor": [
+        0.04,
+        0.04,
+        0.055
+      ],
+      "sheenRoughnessFactor": 0.39
+    }
+  }
+}

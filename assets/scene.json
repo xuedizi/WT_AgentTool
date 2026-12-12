@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "venue": { "url": "./assets/venues/changle-weiyang.glb", "preset": "changle-weiyang" },
+  "characters": {
+    "hostess": {
+      "url": "./assets/characters/hostess.glb",
+      "scale": 1,
+      "rotation": 0,
+      "rig": "rocketbox"
+    },
+    "luna": {
+      "url": "./assets/characters/Girl01.glb",
+      "animations": {
+        "idle": "idle",
+        "walk": "walk",
+        "sit": "sit",
+        "talk": "talk",
+        "selectSong": "selectSong",
+        "dance": "dance"
+      }
+    },
+    "iris": {
+      "url": "./assets/characters/Girl02.glb",
+      "animations": {
+        "idle": "idle",
+        "walk": "walk",
+        "sit": "sit",
+        "talk": "talk",
+        "selectSong": "selectSong",
+        "dance": "dance"
+      }
+    },
+    "coco": {
+      "url": "./assets/characters/Girl03.glb",
+      "animations": {
+        "idle": "idle",
+        "walk": "walk",
+        "sit": "sit",
+        "talk": "talk",
+        "selectSong": "selectSong",
+        "dance": "dance"
+      }
+    },
+    "beibei": {
+      "url": "./assets/characters/beibei.glb",
+      "scale": 0.96,
+      "animations": {
+        "idle": "idle",
+        "walk": "walk",
+        "sit": "sit",
+        "talk": "talk",
+        "selectSong": "selectSong",
+        "dance": "performance",
+        "shake": "shake",
+        "look": "look",
+        "reveal": "reveal"
+      }
+    }
+  }
+}

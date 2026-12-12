@@ -1,0 +1,7 @@
+{
+  "asset": "walnut.png",
+  "created": "2026-11-19",
+  "method": "OpenAI built-in image generation",
+  "purpose": "Repeating walnut veneer albedo for the procedural KTV room; not a scanned or measured PBR material set.",
+  "prompt": "Create a production-ready seamless tileable PBR ALBEDO texture of dark smoked walnut veneer for the walls of an upscale modern business karaoke lounge. Flat orthographic scan of only the wood surface, fine straight vertical grain, subtle natural variation, rich muted chocolate brown, no purple, no orange cast, no objects, no joints, no borders, no perspective, no directional lighting, no specular highlights, no baked shadows, no text. Even diffuse color across image, all four edges tile seamlessly. Square 1024x1024 texture. This will be used as a repeating base-color map on 3D wall panels, not as a room illustration."
+}

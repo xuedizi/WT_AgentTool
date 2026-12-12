@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*
+*.log
+.superpowers/
+.playwright/
+data/v2/
+
+# Local photo references and visual check outputs
+/changle-weiyang/references/
+
+# Local tools, downloaded archives and generated deployment packages
+/tools/blender-image/
+/tools/downloads/
+/work/releases/
+
+# Keep the lightweight tour video in Git
+/changle-weiyang/长乐未央-3D导览.mp4

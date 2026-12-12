@@ -1,0 +1,32 @@
+name: ktv-demo
+services:
+  app:
+    build: ./app
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PUBLIC_ORIGIN: https://${KTV_DOMAIN:?Set KTV_DOMAIN in .env}
+      KTV_DATABASE: /var/lib/ktv/rooms.sqlite
+      STUN_URLS: ${STUN_URLS:-}
+      TURN_URLS: ${TURN_URLS:-}
+      TURN_SECRET: ${TURN_SECRET:-}
+    volumes:
+      - rooms:/var/lib/ktv
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      KTV_DOMAIN: ${KTV_DOMAIN:?Set KTV_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ${KTV_CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+volumes:
+  rooms:
+  certificates:
+  caddy_config:

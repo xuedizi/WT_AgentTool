@@ -1,0 +1,29 @@
+{
+  "name": "ktv-game",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "description": "真人客人与系统服务角色的轻量 3D 商务 KTV",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "metrics": "node scripts/mvp-metrics.mjs",
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check.mjs",
+    "build": "node scripts/build.mjs",
+    "deploy:aliyun": "bash deploy/aliyun/release.sh",
+    "vendor": "node scripts/vendor.mjs",
+    "prepare:character": "node scripts/prepare-character.mjs",
+    "audit:characters": "node scripts/audit-characters.mjs",
+    "prepare:companions": "python3 scripts/art/build_companions.py",
+    "verify:companions": "node scripts/verify-companion-runtime.mjs",
+    "verify:assets": "node scripts/verify-companion-runtime.mjs --published",
+    "verify:environment": "node scripts/verify-environment.mjs",
+    "test:art": "python3 -m unittest discover -s tests -p '*_test.py'"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
+}

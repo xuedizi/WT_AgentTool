@@ -1,0 +1,21 @@
+{
+  "name": "changle-weiyang",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node build.cjs",
+    "export": "node check.cjs export",
+    "test": "node validate.cjs && node interactions.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "description": "",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "gltf-validator": "^2.0.0-dev.3.10"
+  },
+  "private": true
+}

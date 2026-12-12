@@ -1,0 +1,14 @@
+{
+    default_sni {$KTV_DOMAIN}
+}
+
+{$KTV_DOMAIN} {
+    tls {
+        issuer acme {
+            dir https://acme-v02.api.letsencrypt.org/directory
+            profile shortlived
+        }
+    }
+    encode gzip
+    reverse_proxy app:4173
+}

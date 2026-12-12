@@ -1,0 +1,3 @@
+set -e
+PLAYWRIGHT_CORE="$PWD/changle-weiyang/源码/node_modules/playwright-core" KTV_SMOKE_URL=http://127.0.0.1:4269/ node work/beibei/reel.mjs work/beibei/frames
+ffmpeg -y -loglevel error -framerate 24 -i work/beibei/frames/%04d.jpg -i assets/voices/iris/intro-beibei.mp3 -i assets/music/moonrise.mp3 -filter_complex "[1:a]apad=whole_dur=21[voice];[2:a]volume=0.12:enable='lt(t,13)',volume=0.64:enable='gte(t,13)',afade=t=out:st=20.3:d=0.7[music];[voice][music]amix=inputs=2:duration=shortest:normalize=0[a]" -map 0:v -map '[a]' -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart work/beibei/Beibei.mp4

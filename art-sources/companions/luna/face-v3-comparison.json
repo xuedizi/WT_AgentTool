@@ -1,0 +1,14 @@
+{
+  "v2": {
+    "headMeshWidthMetres": 0.1869712918996811,
+    "headMeshHeightMetres": 0.21924519538879395,
+    "faceRevision": 2
+  },
+  "v3": {
+    "headMeshWidthMetres": 0.1846674680709839,
+    "headMeshHeightMetres": 0.21924519538879395,
+    "faceRevision": 3
+  },
+  "headMeshWidthReductionPercent": 1.2321805156768728,
+  "scope": "Local head-mesh bounds, not photographic face measurements or actual rendered beauty acceptance. Finite geometry, normals, weights and morph values verified."
+}

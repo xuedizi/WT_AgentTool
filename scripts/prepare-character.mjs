@@ -1,0 +1,10 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {compactAvatar,parseGLB,writeGLB} from './glb-tools.mjs';
+import {MeshoptDecoder} from '../tools/meshoptimizer/meshopt_decoder.mjs';
+const input='art-sources/rocketbox/business-female-01.source.glb',source=await readFile(input);
+const keepMorphs=['AA_VI_10_aa','AK_09_EyeBlinkLeft','AK_10_EyeBlinkRight','AK_44_MouthSmileLeft','AK_45_MouthSmileRight'];
+const compacted=await compactAvatar(source,{decoder:MeshoptDecoder,keepMorphs});const model=parseGLB(compacted);model.json.asset.copyright=await readFile('assets/LICENSES.txt','utf8');const result=writeGLB(model.json,model.binary);await mkdir('assets/characters',{recursive:true});await writeFile('assets/characters/hostess.glb',result);
+const {json}=parseGLB(result);
+const record={source:'https://huggingface.co/datasets/codepawl/rocketbox-avatars-glb/resolve/main/objects/business-female-01/business-female-01.glb',upstream:'https://github.com/microsoft/Microsoft-Rocketbox',asset:'business-female-01',license:'MIT',copyright:'Copyright (c) 2020 Microsoft',sourceBytes:source.length,sourceSHA256:createHash('sha256').update(source).digest('hex'),outputBytes:result.length,outputSHA256:createHash('sha256').update(result).digest('hex'),bones:json.skins[0].joints.length,morphs:json.meshes[0].extras.targetNames,changes:'Offline meshopt decompression and removal of unused morph targets. No motion-capture clips included.'};
+await writeFile('art-sources/rocketbox/provenance.json',JSON.stringify(record,null,2)+'\n');console.log(JSON.stringify(record,null,2));

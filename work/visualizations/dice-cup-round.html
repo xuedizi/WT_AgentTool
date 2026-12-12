@@ -1,0 +1,114 @@
+<div id="cup-round" class="viz-dotted-background" lang="zh-CN">
+<style>
+#cup-round{padding:22px 8px;box-sizing:border-box;font:14px/1.4 "Inter","PingFang SC",sans-serif}
+#cup-round *{box-sizing:border-box}
+#cup-round .window{margin:auto;max-width:460px;background:#202724;color:#f7f1df;border:1px solid #4a5147;border-radius:22px;overflow:hidden;box-shadow:0 10px 28px #10211838}
+#cup-round header,#cup-round footer{display:flex;align-items:center;gap:8px;min-height:52px;padding:11px 18px;flex-wrap:wrap}
+#cup-round header{justify-content:space-between} #cup-round h2{color:inherit;font:600 17px/1.2 inherit;font-size:17px;margin:0}
+#cup-round .table{background:radial-gradient(ellipse at 50% 45%,#296456,#154438 82%);box-shadow:inset 0 0 22px #123e31;position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:220px;border-block:1px solid #67827555;align-items:end}
+#cup-round .seat{display:flex;flex-direction:column;align-items:center;position:relative;padding:0 0 14px}
+#cup-round .mat{width:min(90%,140px);height:27px;position:absolute;bottom:47px;border:1px solid #a4c4a179;border-radius:50%;background:#123f3444}
+#cup-round .hand{position:relative;width:79px;display:grid;gap:3px;grid-template-columns:repeat(6,1fr);height:46px;align-content:end;margin-bottom:6px;visibility:hidden}
+#cup-round .hand>.die{grid-column:span 2} #cup-round .hand>.die:nth-child(4){grid-column:2 / span 2}
+#cup-round .die{width:22px;height:22px;border-radius:5px;background:#faf0da;display:inline-grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:4px;gap:1px;box-shadow:inset 0 -2px #715f3c5e,0 2px 3px #101a1a3b;vertical-align:middle}
+#cup-round .die i{border-radius:50%} #cup-round .die i.on{background:#343a36}
+#cup-round .cup{position:absolute;bottom:40px;width:104px;height:93px;transform-origin:50% 90%;z-index:2;pointer-events:none;transition:transform .5s cubic-bezier(.22,.75,.25,1),opacity .4s}
+#cup-round .body{position:absolute;inset:0 7px 5px;clip-path:polygon(14% 6%,20% 2%,80% 2%,86% 6%,100% 94%,96% 100%,4% 100%,0 94%);border-radius:24% 24% 10% 10%;background:linear-gradient(95deg,#693920,#a96d3c 18%,#c58e5d 33%,#9c6237 65%,#60371f);box-shadow:inset 0 4px #dfb789}
+#cup-round .body:before{content:"";position:absolute;left:9px;right:9px;top:15px;bottom:12px;border-block:2px dotted #efd4a177}
+#cup-round .body:after{content:"◆";position:absolute;inset:24px 0 auto;text-align:center;font-size:19px;color:#efd4a1b8}
+#cup-round .rim{position:absolute;bottom:0;left:4px;right:4px;height:12px;border-radius:48%;background:linear-gradient(#e6b979,#8a552f 40%,#57331f);box-shadow:0 3px 3px #17221c50}
+#cup-round .seat b{font-weight:500;letter-spacing:.08em;min-height:20px}
+#cup-round .lift .cup{transform:translate(-8px,-55px) rotate(-13deg) scale(.78);opacity:.72}
+#cup-round .lift .hand{visibility:visible} #cup-round .lift .hand .die{animation:cup-land .36s both}
+#cup-round .shaking .cup{animation:cup-shake .95s ease-in-out}
+#cup-round .shaking .mat{animation:cup-shadow .95s}
+#cup-round .hit{outline:2px solid #f7c965;background:#ffdfa0} #cup-round .miss{opacity:.48}
+#cup-round .bids{position:absolute;inset:10px 0 auto;display:flex;justify-content:center;z-index:3;pointer-events:none}
+#cup-round .bubble{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:16px;background:#eff4e6;color:#1a3326;box-shadow:0 2px 9px #1438313d}
+#cup-round .bubble.pop{animation:cup-pop .32s ease-out}
+#cup-round .subtotal{position:absolute;right:8%;bottom:12px;color:#f8cf78;font-weight:650}
+#cup-round button{font:inherit;border:1px solid #777e6c;color:#f7f1df;background:#344139;border-radius:10px;min-height:38px;padding:5px 11px;cursor:pointer}
+#cup-round button.main{background:#f1cb83;color:#302719;border-color:#f1cb83} #cup-round button:disabled{opacity:.45;cursor:default}
+#cup-round footer{justify-content:center;min-height:68px} #cup-round .steps{display:flex;gap:4px;align-items:center}
+#cup-round .steps i{width:15px;height:4px;background:#697169;border-radius:2px} #cup-round .steps i.done{background:#f1cb83}
+#cup-round [hidden]{display:none!important}
+#cup-round .pick{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;width:100%}
+#cup-round .pick button{min-width:31px;padding:3px 6px} #cup-round .pick button[aria-pressed=true]{outline:2px solid #e5be73}
+#cup-round .count{min-width:17px;text-align:center} #cup-round .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes cup-shake{0%,100%{transform:none}12%{transform:translate(-8px,-15px) rotate(-14deg)}24%,48%,72%{transform:translate(11px,-24px) rotate(18deg)}36%,60%{transform:translate(-13px,-22px) rotate(-19deg)}84%{transform:translate(-4px,-10px) rotate(-7deg)}94%{transform:translateY(2px) scale(1.03,.97)}}
+@keyframes cup-shadow{50%{transform:scale(.76);opacity:.65}}
+@keyframes cup-land{from{transform:translateY(-4px) rotate(-8deg)}to{transform:none}}
+@keyframes cup-pop{from{transform:translateY(7px) scale(.84)}to{transform:none}}
+@media(max-width:400px){#cup-round{padding:12px 0}#cup-round header,#cup-round footer{padding:10px}#cup-round .subtotal{right:2%}}
+@media(prefers-reduced-motion:reduce){#cup-round *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<section class="window" aria-label="067 骰局互动样稿">
+<header><h2>摇骰子 067</h2><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div></header>
+<div class="table">
+ <div class="bids"><div class="bubble" aria-live="polite" hidden></div></div>
+ <div class="seat"><div class="mat"></div><div class="hand"></div><div class="cup"><div class="body"></div><div class="rim"></div></div><b>你</b><span class="subtotal"></span></div>
+ <div class="seat"><div class="mat"></div><div class="hand"></div><div class="cup"><div class="body"></div><div class="rim"></div></div><b>露娜</b><span class="subtotal"></span></div>
+</div>
+<footer></footer><span class="sr" role="status"></span>
+</section>
+<script>
+(()=>{
+ const root=document.getElementById('cup-round'), find=s=>root.querySelector(s);
+ const seats=[...root.querySelectorAll('.seat')],foot=find('footer'),bubble=find('.bubble'),steps=[...root.querySelectorAll('.steps i')];
+ const faces=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+ const dice=n=>'<span class="die" role="img" aria-label="'+n+'点">'+Array.from({length:9},(_,i)=>'<i'+(faces[n-1].includes(i)?' class="on"':'')+'></i>').join('')+'</span>';
+ const hands=[[5,5,1,3,3],[5,2,2,3,4]];
+ let timers=[],automatic=false,qty=3,face=5,last=null,broken=false,peek=false;
+ function later(ms,fn){timers.push(setTimeout(fn,ms))}
+ function cancel(){timers.forEach(clearTimeout);timers=[]}
+ function button(parent,label,fn,primary=false){let b=document.createElement('button');b.type='button';b.textContent=label;b.classList.toggle('main',primary);b.onclick=fn;parent.append(b);return b}
+ function stage(n){steps.forEach((e,i)=>e.classList.toggle('done',i<n))}
+ function bubbleShow(html){bubble.hidden=false;bubble.classList.remove('pop');bubble.innerHTML=html;void bubble.offsetWidth;bubble.classList.add('pop')}
+ function controls(){foot.replaceChildren();if(automatic)button(foot,'亲自玩',()=>start(false))}
+ function own(open){peek=open;seats[0].classList.toggle('lift',open)}
+ function start(auto){
+  cancel();automatic=auto;last=null;broken=false;qty=3;face=5;peek=false;bubble.hidden=true;stage(1);
+  seats.forEach((s,i)=>{s.className='seat';s.querySelector('.hand').innerHTML=hands[i].map(dice).join('');s.querySelector('.subtotal').textContent='';});
+  controls();
+  if(auto)later(400,shake);else{button(foot,'摇盅',shake,true);button(foot,'▶ 演示',()=>start(true))}
+ }
+ function shake(){
+  controls();seats[0].classList.add('shaking');later(170,()=>seats[1].classList.add('shaking'));
+  later(1200,()=>{seats.forEach(s=>s.classList.remove('shaking'));stage(2);controls();
+   if(automatic){later(300,()=>own(true));later(1650,()=>bid(0,3,5))}
+   else button(foot,'看我的骰',()=>{own(true);chooseBid()},true);
+  })
+ }
+ function chooseBid(){
+  stage(3);controls();const row=document.createElement('div');row.className='pick';foot.append(row);
+  const value=document.createElement('span');value.className='count';
+  const valid=()=>!last||qty>last.count||(qty===last.count&&face>last.face);
+  function refresh(){value.textContent=qty;submit.disabled=!valid();digits.forEach((b,i)=>b.setAttribute('aria-pressed',face===i+1));}
+  button(row,'−',()=>{qty=Math.max(1,qty-1);refresh()});row.append(value);button(row,'+',()=>{qty++;refresh()});
+  const digits=faces.map((_,i)=>{const b=button(row,'',()=>{face=i+1;refresh()});b.innerHTML=dice(i+1);b.setAttribute('aria-label','选'+(i+1)+'点');return b});
+  const eye=button(foot,peek?'收骰':'看骰',()=>{own(!peek);eye.textContent=peek?'收骰':'看骰'});
+  const submit=button(foot,'叫骰',()=>bid(0,qty,face),true);
+  if(last)button(foot,'开盅',()=>reveal(0));refresh();
+ }
+ function bid(actor,count,n){
+  stage(3);last={actor,count,face:n};broken ||= n===1;controls();own(false);
+  bubbleShow((actor?'露娜':'你')+'　'+count+' × '+dice(n));
+  if(actor===0)later(1300,()=>count>=5?reveal(1):bid(1,count+1,n));
+  else if(automatic)later(1400,()=>reveal(0));
+  else{qty=count+1;face=n;chooseBid()}
+ }
+ function reveal(opener){
+  stage(4);controls();const counts=hands.map(h=>h.filter(n=>n===last.face||(!broken&&n===1)).length);
+  const total=counts[0]+counts[1],winner=total>=last.count?last.actor:opener;
+  seats.forEach((s,i)=>later(200+650*i,()=>{
+    s.classList.add('lift');[...s.querySelectorAll('.hand .die')].forEach((d,j)=>d.classList.add(hands[i][j]===last.face||(!broken&&hands[i][j]===1)?'hit':'miss'));
+    s.querySelector('.subtotal').textContent='+'+counts[i];
+    bubbleShow(counts.slice(0,i+1).reduce((a,b)=>a+b,0)+' / '+last.count+'　'+dice(last.face));
+  }));
+  later(1900,()=>{seats[winner].querySelector('b').textContent='🏆 '+(winner?'露娜':'你');find('.sr').textContent=(winner?'露娜':'你')+'获胜';foot.replaceChildren();button(foot,'亲自摇一局',()=>reset(false),true);button(foot,'↻ 重播',()=>reset(true));});
+ }
+ function reset(auto){seats[0].querySelector('b').textContent='你';seats[1].querySelector('b').textContent='露娜';find('.sr').textContent='';start(auto)}
+ reset(true);
+})();
+</script>
+</div>

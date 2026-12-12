@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-19",
+  "packages": [
+    {
+      "file": "tools/downloads/mpfb-2.0.18.zip",
+      "source": "https://extensions.blender.org/add-ons/mpfb/",
+      "bytes": 45956992,
+      "sha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad"
+    },
+    {
+      "file": "tools/downloads/makehuman_system_assets_cc0.zip",
+      "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+      "bytes": 280737770,
+      "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107"
+    },
+    {
+      "file": "tools/downloads/dress01_cc0.zip",
+      "source": "https://static.makehumancommunity.org/assets/assetpacks/dress01.html",
+      "bytes": 46598791,
+      "sha256": "f49ba54a3c93acd3c3307cc5a96cfc65daf8abfed9212a7e580791d821c9e93a"
+    },
+    {
+      "file": "tools/downloads/shoes01_cc0.zip",
+      "source": "https://static.makehumancommunity.org/assets/assetpacks/shoes01.html",
+      "bytes": 82953569,
+      "sha256": "ded3f70428505eabbf1f6d7b5f61196a7366ef20757103d276ad0ed336c35ada"
+    }
+  ],
+  "blender": {
+    "version": "4.5.12 LTS ARM64",
+    "officialURL": "https://download.blender.org/release/Blender4.5/blender-4.5.12-macos-arm64.dmg",
+    "sha256": "f4afdca92c56a9e231e45226445e6750879a70a0d2322cee80d82ce021a99fb0",
+    "verifiedAgainst": "https://download.blender.org/release/Blender4.5/blender-4.5.12.sha256",
+    "status": "Official SHA-256 matched. Background startup crashes in Metal backend detection; offline exporter used."
+  }
+}

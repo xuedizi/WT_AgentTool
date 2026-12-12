@@ -1,0 +1,24 @@
+{
+  "tool": "OpenAI built-in image_gen",
+  "purpose": "Diffuse base-color material maps for the existing KTV environment",
+  "prompts": {
+    "stone": "Asset type: seamless tileable PBR base-color texture for a 3D high-end business KTV coffee table and reception counter, square image. Flat orthographic top-down scan of honed dark warm charcoal marble, extremely restrained fine warm-gray mineral veining, subtly mottled deep brown-black stone, elegant natural understated material, no gold decoration, realistic fine grain, neutral uniform diffuse albedo lighting. No specular highlights, no directional shadows, no object edges, no room scene, no perspective, no labels, no text or logos. Full-bleed edge-to-edge material, seamless repeating boundaries. Designed to cover a 1.6 metre surface tile. Material detail, not a picture of a slab.",
+    "carpet": "Asset type: seamless tileable PBR base-color texture for the carpet in a realistic premium business KTV lounge. Square flat orthographic top-down material scan, tightly woven contract wool carpet, dark warm taupe-charcoal fibers, subtle small chevron weave at a fine architectural scale, restrained sophisticated neutral textile, realistic subtle fiber variations. Uniform neutral diffuse albedo only, no directional shading, no highlights, no cast shadows, no edges or borders, no room or objects, no perspective, no text or labels. Full-bleed tileable repeating boundary pattern covering about 0.8 metres."
+  },
+  "outputs": {
+    "stone": "assets/textures/stone.png",
+    "carpet": "assets/textures/carpet.png"
+  },
+  "processing": "sips deterministic resize to 1024x1024; originals retained here. No claim of measured physical maps or guaranteed seamless tiling.",
+  "limitations": [
+    "Generated albedo only, no authored scan/height/roughness/AO texture set",
+    "Shader normal microdetail is deterministic project code",
+    "Scene rendering and mobile performance need actual device checks"
+  ],
+  "existingWood": {
+    "original": "art-sources/environment/walnut-original.png",
+    "originalProvenance": "art-sources/environment/walnut-original.provenance.json",
+    "runtime": "assets/textures/walnut.png",
+    "processing": "Resized from 1254 square to 1024 square using sips; source retained."
+  }
+}

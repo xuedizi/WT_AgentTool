@@ -1,0 +1,20 @@
+{
+  "source": "https://huggingface.co/datasets/codepawl/rocketbox-avatars-glb/resolve/main/objects/business-female-01/business-female-01.glb",
+  "upstream": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "asset": "business-female-01",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2020 Microsoft",
+  "sourceBytes": 2420540,
+  "sourceSHA256": "31439cc12ebca4ec0f1dadab0c511cf8c86cf10071b162e5d0bf0b06a49ebe2d",
+  "outputBytes": 2365772,
+  "outputSHA256": "ade6dca246d56b1d7c8b83381d165701734e7192690de0f586d6c2d5bb80335d",
+  "bones": 80,
+  "morphs": [
+    "AA_VI_10_aa",
+    "AK_09_EyeBlinkLeft",
+    "AK_10_EyeBlinkRight",
+    "AK_44_MouthSmileLeft",
+    "AK_45_MouthSmileRight"
+  ],
+  "changes": "Offline meshopt decompression and removal of unused morph targets. No motion-capture clips included."
+}

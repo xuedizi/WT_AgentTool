@@ -1,0 +1,94 @@
+{
+  "character": "luna",
+  "status": "draft",
+  "license": "CC0-1.0",
+  "notice": "Luna draft: derived from MakeHuman hm08 and MPFB core assets (CC0 1.0), MakeHuman system assets (CC0) and Dress_Camisole_Full_Skirt by Margaret Toigo / MRT (CC0). Original core attribution: Data Collection AB, Joel Palmius, Jonas Hauquier (2020). License: https://creativecommons.org/publicdomain/zero/1.0/ . Source: https://www.makehumancommunity.org/about/license.html . Skeleton compatibility names and original procedural motion are project-authored. Not a scanned person. Art refinement and device acceptance remain pending.",
+  "source": "MakeHuman hm08/MPFB 2.0.18 + system assets + CC0 dress01/shoes01",
+  "recipe": [
+    [
+      "macrodetails/asian-female-young",
+      0.9
+    ],
+    [
+      "macrodetails/caucasian-female-young",
+      0.1
+    ],
+    [
+      "macrodetails/universal-female-young-averagemuscle-averageweight",
+      0.8
+    ],
+    [
+      "macrodetails/universal-female-young-averagemuscle-minweight",
+      0.2
+    ],
+    [
+      "head/head-oval",
+      0.22
+    ],
+    [
+      "head/head-scale-horiz-decr",
+      0.07
+    ],
+    [
+      "nose/nose-width1-decr",
+      0.1
+    ]
+  ],
+  "height": 1.7,
+  "morphs": [
+    "AA_VI_10_aa",
+    "AK_09_EyeBlinkLeft",
+    "AK_10_EyeBlinkRight",
+    "AK_44_MouthSmileLeft",
+    "AK_45_MouthSmileRight"
+  ],
+  "bones": 52,
+  "bodyTriangles": 19590,
+  "parts": [
+    {
+      "name": "dress",
+      "source": "art-sources/makehuman/dress01/clothes/toigo_camisole_dress_with_full_skirt/toigo_camisole_dress_with_full_skirt.mhclo",
+      "vertices": 6467,
+      "triangles": 10792
+    },
+    {
+      "name": "hair",
+      "source": "art-sources/makehuman/system/hair/long01/long01.mhclo",
+      "vertices": 3314,
+      "triangles": 4108
+    },
+    {
+      "name": "eyes",
+      "source": "art-sources/makehuman/system/eyes/low-poly/low-poly.mhclo",
+      "vertices": 96,
+      "triangles": 172
+    },
+    {
+      "name": "eyebrows",
+      "source": "art-sources/makehuman/system/eyebrows/eyebrow004/eyebrow004.mhclo",
+      "vertices": 126,
+      "triangles": 192
+    },
+    {
+      "name": "eyelashes",
+      "source": "art-sources/makehuman/system/eyelashes/eyelashes01/eyelashes01.mhclo",
+      "vertices": 250,
+      "triangles": 368
+    },
+    {
+      "name": "shoes",
+      "source": "art-sources/makehuman/shoes01/clothes/toigo_ballet_flats/toigo_ballet_flats.mhclo",
+      "vertices": 5694,
+      "triangles": 8960
+    }
+  ],
+  "file": "assets/characters/luna-draft.glb",
+  "bytes": 6243196,
+  "sha256": "069178159ac95d68444a978625f43a6ff64dcec65f67ae30aba9ca3dbab666ff",
+  "limitations": [
+    "Original procedural motion, not mocap",
+    "Draft dress skinning needs sitting inspection",
+    "No mobile performance acceptance",
+    "No claim of matching the concept portrait exactly"
+  ]
+}

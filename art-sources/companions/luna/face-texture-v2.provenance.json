@@ -1,0 +1,18 @@
+{
+  "tool": "builtin image_gen",
+  "intent": "precise-object-edit",
+  "source": "face-uv-source-1k.png",
+  "output": "face-uv-retouched-v2.png",
+  "crop": {
+    "sourceSize": [
+      2048,
+      2048
+    ],
+    "x": 1229,
+    "y": 307,
+    "width": 819,
+    "height": 1434
+  },
+  "prompt": "Use case: precise-object-edit. Asset type: production albedo UV texture patch for a realistic adult East Asian woman's 3D head. Image 1 is the EDIT TARGET, a square head UV layout with the face pointing RIGHT, scalp on LEFT. Retouch only skin and makeup, preserving every pixel landmark LOCATION, all UV island boundaries, shape and orientation EXACTLY. Keep face sideways, keep eye centers, lips, nostrils, ears and perimeter in precisely same locations. Improve to elegant refined adult woman, age 26-30, clear fair natural peach skin, fine subtle pores, soft natural rose lips, very subtle blush, clean eyelid skin and gentle brown eyelash-root definition. Remove coarse blotchy discoloration and dark muddy under-eye shadows, even skin smoothly but retain fine realistic microdetail. Do not paint eyebrows because separate 3D eyebrow geometry exists. Reduce painted black eye socket shading, neutral soft albedo without directional lighting, highlights or shadows. Keep edge colors identical for seamless neck connection. Keep scalp coloration and all outside-face areas unchanged. Do not rotate, reposition, reshape, stretch, redraw anatomy, add text or turn this UV sheet into a portrait. Output same square UV layout.",
+  "status": "Applied as draft face albedo; actual 3D landmark alignment and final beauty remain subject to visual acceptance."
+}
