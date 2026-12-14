@@ -1,0 +1,86 @@
+docs/07-architecture/总体架构.md
+  s_5103495f173ab7::t_3ca1a83520af1b 1-31
+docs/04-content/场馆与行为.md
+  s_5103495f173ab7::t_e25edc0496d121 1-20
+docs/09-testing/发布验收.md
+  s_5103495f173ab7::t_8100ba51e879b0 1-37
+docs/07-architecture/实时媒体.md
+  s_5103495f173ab7::t_e25edc0496d121 1-16
+docs/10-operations/运行手册.md
+  s_5103495f173ab7::t_8100ba51e879b0 1-30
+docs/02-product/包厢与房间.md
+  s_5103495f173ab7::t_19996f2c85e405 1-35
+docs/README.md
+  s_5103495f173ab7::t_0face5ecd9024f 1-57
+docs/acceptance/2026-12-13-baseline.md
+  s_5103495f173ab7::t_0face5ecd9024f 1-19
+docs/11-business/数据指标.md
+  s_5103495f173ab7::t_8100ba51e879b0 1-32
+docs/06-commerce/订单与对账.md
+  s_5103495f173ab7::t_5ab5fb4e364045 1-40
+docs/07-architecture/通信协议.md
+  s_5103495f173ab7::t_3ca1a83520af1b 1-45
+assets/README.md
+  s_5103495f173ab7::t_68f9a77c3453e6 7,32
+docs/superpowers/plans/2026-12-03-ktv-mvp-implementation.md
+  s_5103495f173ab7::t_68f9a77c3453e6 3-4
+  s_5103495f173ab7::t_510274dd5e8987 74
+docs/11-business/内容与客服.md
+  s_5103495f173ab7::t_5ab5fb4e364045 1-28
+docs/12-management/研发协作.md
+  s_5103495f173ab7::t_526331e355a71f 1-20
+docs/product/2026-12-03-ktv-mvp.md
+  s_5103495f173ab7::t_68f9a77c3453e6 3-4
+docs/08-compliance/素材台账.md
+  s_5103495f173ab7::t_526331e355a71f 1-74
+AGENTS.md
+  s_5103495f173ab7::t_0face5ecd9024f 1-7
+docs/08-compliance/安全与治理.md
+  s_5103495f173ab7::t_8100ba51e879b0 1-29
+docs/07-architecture/数据库.md
+  s_5103495f173ab7::t_3ca1a83520af1b 1-18,20-27
+  s_5103495f173ab7::t_510274dd5e8987 19
+docs/02-product/点歌与演唱.md
+  s_5103495f173ab7::t_e25edc0496d121 1-20
+docs/01-strategy/商业模式.md
+  s_5103495f173ab7::t_5ab5fb4e364045 1-23
+docs/02-product/产品总体需求.md
+  s_5103495f173ab7::t_19996f2c85e405 1-31
+README.md
+  s_5103495f173ab7::t_68f9a77c3453e6 3-4,28
+docs/02-product/邀约与演出.md
+  s_5103495f173ab7::t_3ca1a83520af1b 1-20
+docs/02-product/账号.md
+  s_5103495f173ab7::t_e25edc0496d121 1-22
+docs/01-strategy/定位与验证.md
+  s_5103495f173ab7::t_19996f2c85e405 1-22
+docs/01-strategy/路线图.md
+  s_5103495f173ab7::t_19996f2c85e405 1-26
+docs/04-content/角色与对白.md
+  s_5103495f173ab7::t_3ca1a83520af1b 1-27
+docs/superpowers/plans/2026-12-13-commercial-docs.md
+  s_5103495f173ab7::t_84574928fea230 1-18
+  s_5103495f173ab7::t_57042659469c25 19-22
+docs/03-design/体验与界面.md
+  s_5103495f173ab7::t_e25edc0496d121 1-31
+docs/05-art/美术与音频交付.md
+  s_5103495f173ab7::t_e25edc0496d121 1-17
+docs/06-commerce/商品与权益.md
+  s_5103495f173ab7::t_5ab5fb4e364045 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "05a382ae81e22d762f7f125e91e1fb09367a0a84",
+  "prompts": {},
+  "sessions": {
+    "s_5103495f173ab7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26e4e-362a-74f3-b806-6169e7385b35",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "tinkerxi <tinkerxi@tinnove.com.cn>"
+    }
+  }
+}
