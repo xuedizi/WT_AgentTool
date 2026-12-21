@@ -1,5 +1,5 @@
 const fs = require('fs')
-const bytes = fs.readFileSync('../长乐未央.glb')
+const bytes = fs.readFileSync('../今夜有约.glb')
 const meta = JSON.parse(bytes.slice(20, 20 + bytes.readUInt32LE(12)).toString())
 console.log(
   meta.extensionsUsed,

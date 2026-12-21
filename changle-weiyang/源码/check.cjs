@@ -15,7 +15,7 @@ const { chromium } = require('playwright-core')
       if (k === 'export') {
         const download = p.waitForEvent('download', { timeout: 60000 })
         await p.evaluate(() => window.saveGLB())
-        await (await download).saveAs('../长乐未央.glb')
+        await (await download).saveAs('../今夜有约.glb')
         continue
       }
       if (k === 'mobile') await p.setViewportSize({ width: 390, height: 844 })

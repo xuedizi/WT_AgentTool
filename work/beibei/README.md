@@ -8,7 +8,7 @@
 
 ## 在原工作区复现
 
-在仓库根目录执行。需要本地 Node、FFmpeg、Chrome 和长乐未央工程的 Three.js 与 Playwright Core 依赖。运行项目本身只使用打包后的资源。
+在仓库根目录执行。需要本地 Node、FFmpeg、Chrome 和今夜有约工程的 Three.js 与 Playwright Core 依赖。运行项目本身只使用打包后的资源。
 
 ```sh
 npm ci --prefix work/beibei

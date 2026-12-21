@@ -41,7 +41,7 @@ window.saveGLB = async () => {
   link.href = URL.createObjectURL(
     new Blob([glb], { type: 'model/gltf-binary' }),
   )
-  link.download = '长乐未央.glb'
+  link.download = '今夜有约.glb'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
 }

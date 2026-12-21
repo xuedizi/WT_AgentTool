@@ -13,7 +13,7 @@ export async function createBabylonAdapter(canvas, { manifest, layout, signal, o
       await renderer.manifestReady;
       if (signal.aborted) throw Error('场景已关闭');
       if (!renderer.venueRoot) {
-        onStatus('长乐未央未能载入，已切换为默认包厢');
+        onStatus('今夜有约场馆加载失败，已切换为默认包厢');
         layout = defaultLayout;
       }
     }

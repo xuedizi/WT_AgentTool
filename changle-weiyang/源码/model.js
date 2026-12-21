@@ -16,7 +16,7 @@ const { PI, sin, cos } = Math,
 const sides = [-1, 1],
   v = (...a) => new T.Vector3(...a)
 const model = new T.Group()
-model.name = '长乐未央'
+model.name = '今夜有约'
 const std = (color, roughness = 0.46, metalness = 0.08, map = null) =>
   new T.MeshStandardMaterial({ color, map, roughness, metalness })
 const lit = (color, map = null) =>
@@ -409,7 +409,7 @@ const label = std(
     c.fillStyle = '#543734'
     c.font = '35px "Songti SC",serif'
     c.textAlign = 'center'
-    for (let i = 0; i < 3; i++) c.fillText('未 央', i * 171 + 85, 78)
+    for (let i = 0; i < 3; i++) c.fillText('今夜有约', i * 171 + 85, 78)
     c.fillStyle = '#8e5023'
     for (let k of [6, 14, 96, 104]) c.fillRect(0, k, w, 2)
   }),
@@ -612,7 +612,7 @@ function moonGate() {
     c.fillStyle = '#ffe3a3'
     c.textAlign = 'center'
     c.font = '146px "Songti SC", serif'
-    c.fillText('长 乐 未 央', 512, 173)
+    c.fillText('今 夜 有 约', 512, 173)
   })
   rect(0, 5.68, 23.66, 5.46, 1.365, lit(0xffffff, sign), 0, PI)
   ring(0, 2.25, 23.56, 1.066, 0.06, gold)
