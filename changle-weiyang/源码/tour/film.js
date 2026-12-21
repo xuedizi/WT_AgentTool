@@ -65,7 +65,7 @@ function title(t){
  text('重 庆',x,yy-125,30,5,'#f5d9aa')
  line(x-190,yy-126,106,.9);line(x+84,yy-126,106,.9)
  diamond(x-84,yy-126,3);diamond(x+84,yy-126,3)
- text('长乐未央',x,yy,126,31,'#ffe6b5','center',song,600)
+ text('今夜有约',x,yy,126,31,'#ffe6b5','center',song,600)
  text('天字演艺厅',x,yy+137,38,16,'#ffefcf')
  c.restore()
 }
@@ -99,7 +99,7 @@ function outro(t){
  g.addColorStop(0,'#0b060c00');g.addColorStop(1,'#0b060ce0')
  c.fillStyle=g;c.fillRect(0,658,W,H-658)
  c.shadowColor='#000';c.shadowBlur=18
- text('长乐未央',W/2,877,62,19,'#ffe5b5','center',song,600)
+ text('今夜有约',W/2,877,62,19,'#ffe5b5','center',song,600)
  text('重庆  ·  天字演艺厅  ·  3D 概念导览',W/2,962,25,4,'#f8ead6','center','"PingFang SC",sans-serif',400)
  c.restore()
 }

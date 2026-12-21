@@ -26,7 +26,7 @@ function page(title, intro) {
   p.className = 'intro';
   p.textContent = intro;
   stage.append(h, p);
-  document.title = title + ' · 今夜有约';
+  document.title = title.startsWith('今夜有约 · ') ? title : title + ' · 今夜有约';
 }
 function clearInvite() {
   invite = null;
@@ -180,7 +180,7 @@ function openRoom(snapshot) {
   room = snapshot;
   me.roomId = room.roomId;
   document.body.classList.add('in-room');
-  page('长乐未央 · 天字演艺厅', '');
+  page('今夜有约 · 天字演艺厅', '');
   const lounge = document.createElement('div');
   lounge.className = 'lounge-layout';
   stage.append(lounge);

@@ -79,7 +79,7 @@ export function mountLounge(root, guests, initial, onRoster, onStatus, onLost) {
   const views = element(world, 'div', 'hall-tools');
   views.hidden = true;
   const selector = element(views, 'select');
-  selector.setAttribute('aria-label', '长乐未央观景位置');
+  selector.setAttribute('aria-label', '今夜有约观景位置');
   for (const name of [...Object.keys(hallViews), '我的座位', '自动导览']) element(selector, 'option', '', name);
   const light = element(views, 'button', '', '蓝金灯光');
   light.type = 'button';

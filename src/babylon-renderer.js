@@ -63,7 +63,7 @@ export class BabylonRenderer{
      }
      this.hallEffects=createHallEffects(this.B,this.scene,root);
      this.venueRoot=root;
-     this.onStatus('长乐未央 · 天字演艺厅');
+     this.onStatus('今夜有约 · 天字演艺厅');
      return;
     }
     const entries=container.instantiateModelsToScene(name=>`venue-${name}`,false,{doNotInstantiate:true});this.venueEntries=entries;
