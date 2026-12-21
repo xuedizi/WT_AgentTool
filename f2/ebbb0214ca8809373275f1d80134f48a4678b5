@@ -1,0 +1,57 @@
+.gitignore
+  s_78582525ea11dd::t_d10425e7472c08 20
+README.md
+  s_78582525ea11dd::t_8d10498bf69ec2 30
+changle-weiyang/README.md
+  s_78582525ea11dd::t_c129457704b725 1,17,22
+changle-weiyang/index.html
+  s_78582525ea11dd::t_592e978988413b 5,66,90-91,3976,3981
+changle-weiyang/源码/check.cjs
+  s_78582525ea11dd::t_764e1d8454e2c8 18
+changle-weiyang/源码/main.js
+  s_78582525ea11dd::t_b5f58ec34653fc 44
+changle-weiyang/源码/model.js
+  s_78582525ea11dd::t_a49709e1b832de 19,412,615
+changle-weiyang/源码/package-lock.json
+  s_78582525ea11dd::t_e66c506e83a189 2,8
+changle-weiyang/源码/package.json
+  s_78582525ea11dd::t_7e92640f737dcf 2
+changle-weiyang/源码/shell.html
+  s_78582525ea11dd::t_5a5a9a61970f5c 5,66,90-91
+changle-weiyang/源码/tour/film.js
+  s_78582525ea11dd::t_8ce14c61e64e3c 68,102
+changle-weiyang/源码/validate.cjs
+  s_78582525ea11dd::t_0eb4024920ab26 2
+docs/04-content/场馆与行为.md
+  s_78582525ea11dd::t_cc5448f0997d3c 7
+docs/08-compliance/素材台账.md
+  s_78582525ea11dd::t_2ff9af33a3bd78 18
+index.html
+  s_78582525ea11dd::t_26d5874dbf4a49 9,22
+src/babylon-renderer.js
+  s_78582525ea11dd::t_243662184ecc9b 66
+v2/app.js
+  s_78582525ea11dd::t_c53c4215244469 29,183
+v2/babylon-adapter.js
+  s_78582525ea11dd::t_d548ba1ce2be17 16
+v2/lounge.js
+  s_78582525ea11dd::t_fd255fff4fee6d 82
+work/beibei/README.md
+  s_78582525ea11dd::t_be62d98fd39f6e 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "f2ebbb0214ca8809373275f1d80134f48a4678b5",
+  "prompts": {},
+  "sessions": {
+    "s_78582525ea11dd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29691-5646-7f53-9091-a1a7f9d2265b",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "tinkerxi <tinkerxi@tinnove.com.cn>"
+    }
+  }
+}
