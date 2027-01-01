@@ -1,0 +1,281 @@
+--- a/server/experience.js
++++ b/server/experience.js
+@@ -7,7 +7,7 @@
+ import { transaction, fail } from './db.js';
+ import { gameActive, gameWakes, gameViews, tickGames, departGames, gameCommand } from './games.js';
+ import { startShow, retainShowCast, nextShowWake, confirmShowAudio, expireShowWaits } from './show.js';
+-import { castGroups, introductions, guideSeatMs, driveMs, arrivalMs, welcomeTable } from '../src/lounge-program.js';
++import { nextCastBatch, selectionStartsAt, introductions, guideSeatMs, driveMs, arrivalMs, welcomeTable } from '../src/lounge-program.js';
+
+ const guideWaitMs = 60000;
+ const freshPerson = () => ({ journey: 'taxi', journeyAt: 0, companionId: null, chosenAt: null });
+@@ -98,16 +98,8 @@
+       other.castOffer = {startsAt:time,friend:true};
+   }
+ }
+-// Skip occupied groups without filling vacant marks from the next group.
+-function candidatesFor(state, after) {
+-  const taken = invitedCast(state);
+-  const current = castGroups.findIndex(ids=>ids.includes(after));
+-  const order = current<0 ? castGroups : [...castGroups.slice(current+1),...castGroups.slice(0,current)];
+-  for (const group of order) {
+-    const candidates = group.filter(id=>!taken.has(id));
+-    if (candidates.length) return candidates;
+-  }
+-  return [];
++function candidatesFor(state, current) {
++  return nextCastBatch(invitedCast(state), current);
+ }
+ const replyMs = 15000;
+ function offerFor(person) {
+@@ -555,14 +547,14 @@
+     if (!batch || batch.id !== payload.presentationId || now >= batch.expiresAt || batch.waitingForModels)
+       fail(409, 'STALE_PRESENTATION');
+     if (batch.ownerId !== actor) fail(403, 'NOT_PRESENTER');
+-    const candidates = candidatesFor(state,batch.candidates[0]);
++    const candidates = candidatesFor(state,batch.candidates);
+     if (!candidates.length) fail(409,'NO_CANDIDATES');
+     startBatch(state,actor,candidates,now,true);
+   } else if (type === 'companion.choose') {
+     const batch = state.presentation;
+     if (!batch || batch.id !== payload.presentationId || now >= batch.expiresAt) fail(409, 'STALE_PRESENTATION');
+     if (batch.ownerId !== actor) fail(403, 'NOT_PRESENTER');
+-    if (batch.waitingForModels || now < batch.readyAt) fail(409, 'INTRO_PLAYING');
++    if (batch.waitingForModels || now < selectionStartsAt(batch)) fail(409, 'INTRO_PLAYING');
+     if (
+       !batch.candidates.includes(payload.companionId) ||
+       Object.values(state.people).some((p) => p.companionId === payload.companionId)
+--- a/src/lounge-program.js
++++ b/src/lounge-program.js
+@@ -16,9 +16,14 @@
+   return { approach, after, greeting: after >= 850 && after < 2600 };
+ }
+
++// Older presentations without a chorus keep their original selection gate.
++export function selectionStartsAt(batch) {
++  return batch.greeting?.endsAt ?? batch.readyAt;
++}
++
+ export function selectablePresentation({ self, presentation }, now) {
+   return presentation && self.journey === 'seated' && presentation.ownerId === self.memberId &&
+-    now >= presentation.readyAt && now < presentation.expiresAt ? presentation : null;
++    now >= selectionStartsAt(presentation) && now < presentation.expiresAt ? presentation : null;
+ }
+
+ export function activeGreeting(batch, now) {
+@@ -125,9 +130,26 @@
+     audioAsset: '/assets/music/moonrise.mp3'
+   }
+ ];
+-// Fixed groups keep the same marks and recorded chorus as seats fill up.
+ const roster = Object.keys(introductions);
+-export const castGroups = Array.from({length:Math.ceil(roster.length/4)}, (_,i)=>roster.slice(4*i,4*i+4));
++const batchSize = 10;
++function groupCast(ids) {
++  const groups = [];
++  for (let i = 0; i < ids.length; i += batchSize) groups.push(ids.slice(i, i + batchSize));
++  return groups;
++}
++export const castGroups = groupCast(roster);
++
++// Filter before splitting so a taken role never leaves a hole in the first batch.
++export function nextCastBatch(taken, current = []) {
++  const groups = taken.size ? groupCast(roster.filter(id => !taken.has(id))) : castGroups;
++  const index = groups.findIndex(group => group.includes(current[0]));
++  for (let step = 1; step <= groups.length; step++) {
++    const group = groups[(index + step) % groups.length];
++    if (group.some(id => !current.includes(id))) return group;
++  }
++  return [];
++}
++
+ export const performances = [...tracks, ...aiEntries.map(([companionId,{durationMs=24000}])=>({
+   companionId, clipId:'dance-'+companionId, durationMs
+ }))];
+--- a/src/babylon-renderer.js
++++ b/src/babylon-renderer.js
+@@ -14,7 +14,8 @@
+ export function presentationFov(aspect, choiceView = 0, visibleFraction = 1, framing = choiceFraming(aspect, visibleFraction)) {
+   const visibleAspect = aspect * visibleFraction;
+   const rowHalfWidth = framing.halfWidth / framing.distance;
+-  const halfWidth = .5 + (rowHalfWidth - .5) * choiceView;
++  const introWidth = Math.max(.5, framing.introWidth ?? 0);
++  const halfWidth = introWidth + (rowHalfWidth - introWidth) * choiceView;
+   return Math.max(.67 + .35 * choiceView, 2 * Math.atan(halfWidth / visibleAspect));
+ }
+
+--- a/v2/companion-speech.js
++++ b/v2/companion-speech.js
+@@ -1,5 +1,5 @@
+-// The greeting is one pre-mixed take for the exact number of candidates.
+-export const greetingClip = count => 'greeting/' + count;
++// Larger groups share the fullest available chorus.
++export const greetingClip = count => 'greeting/' + Math.min(count, 4);
+
+ async function loadClip(context, clip, signal) {
+   const path = clip.startsWith('greeting/') ? clip : 'iris/' + clip;
+--- a/v2/lounge.js
++++ b/v2/lounge.js
+@@ -6,7 +6,7 @@
+ import { createShowPlayer } from './show-player.js';
+ import { mountBackgroundPlayer } from '../src/background-player.js';
+ import { createRoomClient } from '../src/room-client.js';
+-import { activeToast, activeGreeting, announcementClip, castGroups, arrivalMs, driveMs, hostessLines, introductions, invitedShow,
++import { activeToast, activeGreeting, announcementClip, nextCastBatch, arrivalMs, driveMs, hostessLines, introductions, invitedShow,
+   guideSeatMs, tableService, selectablePresentation } from '../src/lounge-program.js';
+ import { hallViews } from './scene-frame.js';
+ import { mountScene } from './scene.js';
+@@ -24,7 +24,7 @@
+   STALE_PRESENTATION: '本批介绍已经结束。',
+   STALE_OFFER: '安姐的询问已更新，请重新选择。',
+   NO_CANDIDATES: '佳丽都已入座了。',
+-  INTRO_PLAYING: '请先听完本批介绍。',
++  INTRO_PLAYING: '请等佳丽问好后再选人。',
+   UNAVAILABLE: '这位佳丽已有人邀请。',
+   COMPANION_REQUIRED: '请先邀请一位佳丽入座，再安排演出。',
+   STALE_ROUND: '牌桌已更新，请按当前局面操作。'
+@@ -604,7 +604,7 @@
+   }
+   function hasNextGroup(batch) {
+     const taken = new Set(snap.members.map(member=>member.companionId));
+-    return castGroups.some(ids=>!ids.includes(batch.candidates[0]) && ids.some(id=>!taken.has(id)));
++    return nextCastBatch(taken, batch.candidates).length > 0;
+   }
+   async function nextGroup(batch) {
+     if (inviting || snap.presentation?.id !== batch.id) return;
+@@ -927,7 +927,7 @@
+         action('换一批佳丽',()=>nextGroup(p),true).disabled=Boolean(inviting);
+       if (!choosing && time >= p.readyAt) caption = title;
+       if (choosing) {
+-        title = '请选择陪坐佳丽';
++        if (time >= p.readyAt) title = '请选择陪坐佳丽';
+         hint = viewport.dataset.scene === 'ready' ? '轻点佳丽，邀请她入座' : '在「房间操作」中选择佳丽入座';
+         if (inviting==='next') hint='正在换一批佳丽…';
+         else if (inviting) hint = '正在邀请' + introductions[inviting].name + '入座…';
+--- a/v2/scene-frame.js
++++ b/v2/scene-frame.js
+@@ -87,7 +87,7 @@
+   const direction = queued ? -1 : side;
+   const position = (i, step) => [side * (1.36 - .96 * step), 0, z - direction * (i - (count - 1) / 2) * (gap + (.68 - gap) * step)];
+   return {
+-    center: [side * 1.36, 1.17, z - (queued ? 1 : side) * .28],
++    center: [side * 1.36, 1.17, count > 4 ? z : z - (queued ? 1 : side) * .28],
+     candidate: position,
+     hostess() {
+       const mark = position(queued ? -1 : count, 0);
+@@ -132,7 +132,7 @@
+     const direction = turnTo(pose.angle, ahead.angle, .5);
+     const progress = index === 0 ? smooth((1900 - until) / 1050) : step;
+     return {
+-      position: mix(pose.position, mark, progress),
++      position: progress === 1 ? mark : mix(pose.position, mark, progress),
+       angle: turnTo(direction, face(mark), (2150 - until) / 650),
+       walking: hall ? progress < 1 : travel < 1
+     };
+@@ -709,6 +709,12 @@
+   // Preserve custom layout anchors and fit longer invitation lists along the same row.
+   const lineupPoint = (i, count) => {
+     if (count <= lineup.length) return [...lineup[i]];
++    // The fallback room's original marks only span three performers.
++    if (!layout.hall && count > 4) {
++      const center = mix(lineup[0], lineup.at(-1), .5);
++      center[0] += (i - (count - 1) / 2) * .64;
++      return center;
++    }
+     const t = i * (lineup.length - 1) / (count - 1);
+     return mix(lineup[Math.floor(t)], lineup[Math.ceil(t)], t % 1);
+   };
+@@ -773,7 +779,7 @@
+   // Never reassign a departed guest's row to the viewer during a late snapshot.
+   if (batch?.ownerId && !ownerSeat) batch = null;
+   if (batch && !seg) {
+-    const line = batch.lines?.find((l) => now >= l.startsAt && now < l.endsAt);
++    const line = presentation && batch.lines?.find((l) => now >= l.startsAt && now < l.endsAt);
+     const greeting = activeGreeting(batch, now);
+     const age = greeting ? now - greeting.startsAt : 0;
+     const bow = greeting ? .32 * smooth((age - 120) / 440) * smooth((1350 - age) / 500) : 0;
+@@ -782,7 +788,9 @@
+     // Keep facing the sofa as the row steps back together. Depart from the
+     // actual mark at selection time, including a tap during the transition.
+     const step = group ? choiceProgress(batch, lineupTime) : 0;
+-    const hostess = group ? group.hostess() : [batch.greeting ? -2.35 : 2.35, 0, -2.28];
++    const wideRow = batch.candidates.length > 4;
++    const hostess = group ? group.hostess() : wideRow && !layout.hall ? lineupPoint(-1, batch.candidates.length)
++      : [batch.greeting ? -2.35 : 2.35, 0, -2.28];
+     const motion = adviceMotion(cue, lineupTime);
+     const marks = [hostess, ...batch.candidates.map((_, i) =>
+       group ? candidateMark(i, lineupTime, motion) : lineupPoint(i, batch.candidates.length))];
+@@ -806,7 +814,7 @@
+       return {position, angle:face(position), walking:false};
+     }
+     const customer = owner && f.people.find(p => p.id === 'member-' + owner.memberId);
+-    const guide = ownerSeat && Number.isFinite(batch.readyAt) && now >= batch.readyAt
++    const guide = ownerSeat && Number.isFinite(batch.readyAt) && lineupTime >= batch.readyAt
+       ? joinGuest(hostess, ownerSeat, now - batch.readyAt, layout, face(hostess), customer)
+       : poseAt(0);
+     if (cue && guide.seated) {
+@@ -832,6 +840,11 @@
+       const last = queue ? queue.at(-1).position : marks.at(-1);
+       f.target = raised(mix(first, last, .5), 1.25);
+       f.observedRow = f.target;
++      if (group && wideRow) {
++        const distance = Math.hypot(f.eye[0] - f.target[0], f.eye[2] - f.target[2]);
++        const span = (marks.at(-1)[2] - marks[1][2]) / 2 + .48;
++        f.choiceFraming = {...framing, introWidth: span / distance};
++      }
+     } else if (group) {
+       f.presentationSeat = ownerSeat.guest;
+       const [seatX, centerZ] = f.presentationSeat;
+@@ -839,12 +852,18 @@
+       f.target = group.center;
+       // Leave shoulder room at both edges when the full line turns to the sofa.
+       if (batch.greeting && batch.candidates.length === 4) f.eye[0] += side * .44;
+-      f.choiceView = choiceProgress(batch, now);
++      f.choiceView = step;
++      if (wideRow) {
++        // Keep both end candidates tappable throughout the dolly, including portrait.
++        const halfSpan = step => Math.abs(group.candidate(0, step)[2] - centerZ) + .48;
++        const introWidth = halfSpan(0) / Math.abs(f.eye[0] - group.center[0]);
++        framing = {...framing, introWidth, halfWidth: Math.max(framing.halfWidth, halfSpan(1))};
++      }
++      if (wideRow || f.choiceView > 0) f.choiceFraming = framing;
+       if (f.choiceView > 0) {
+         // Frame the final standing marks, keeping the table below the shoes.
+         const rowX = group.candidate(0, 1)[0];
+         const front = rowX + side * framing.distance;
+-        f.choiceFraming = framing;
+         f.eye = mix(f.eye, [front, framing.eyeHeight, centerZ], f.choiceView);
+         f.target = mix(group.center, [rowX, framing.height, centerZ], f.choiceView);
+         if (cue && guide.seated) {
+@@ -865,6 +884,11 @@
+         const arrival = clamp((now - batch.startsAt) / enterMs);
+         f.target = mix(raised(guide.position, 1.25), f.target, arrival * arrival);
+       }
++    } else if (wideRow && ownerSeat) {
++      f.presentationSeat = ownerSeat.guest;
++      f.eye = [0, 1.64, 2.62];
++      f.target = raised(mix(marks[1], marks.at(-1), .5), 1.1);
++      f.choiceFraming = {...framing, introWidth: (marks.at(-1)[0] - f.target[0] + .4) / (f.eye[2] - f.target[2])};
+     } else {
+       const speaker = line && canFocus(line.companionId) && cast.get(line.companionId);
+       f.eye = [0, 1.64, 2.62];
+--- a/v2/style.css
++++ b/v2/style.css
+@@ -939,6 +939,10 @@
+ @media (max-width: 830px), (max-height: 500px) {
+   .room-name { font-size: 16px; letter-spacing: .08em; }
+ }
++.room-left[hidden] ~ .lounge-world:has(.scene-subtitle:not([hidden])) .cast-note {
++  top: 12px;
++  bottom: auto;
++}
+ .room-left[hidden] ~ .lounge-world .cast-note {
+   display: block;
+   position: absolute;
+@@ -1119,5 +1123,6 @@
+     line-height: 1.25;
+   }
+   .cast-advice .sofa-replies { margin: 0; flex-wrap: nowrap; }
++  .cast-advice .sofa-replies:has(> :nth-child(3)) { flex-wrap: wrap; }
+   .cast-advice .sofa-replies button { white-space: nowrap; padding-inline: 4px; }
+ }
