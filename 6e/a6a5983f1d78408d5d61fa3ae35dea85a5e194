@@ -1,0 +1,27 @@
+deploy/aliyun/README.md
+  s_62187bd5891edc::t_5984d93f2db4da 11-16
+tests/release-retention.test.js
+  s_62187bd5891edc::t_b7ba21deb79d59 4,41-45,88-93,96-103
+  s_62187bd5891edc::t_c34ab1aa271c41 19-20,36,39
+  s_62187bd5891edc::t_813931f5b0f21b 1-3,5-18,21-35,37-38,40,46-87,94-95,104
+deploy/aliyun/release.sh
+  s_62187bd5891edc::t_918c1a030d98c2 54-83,98-103,119-121
+docs/09-testing/发布验收.md
+  s_62187bd5891edc::t_220198959d78fe 5-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "6ea6a5983f1d78408d5d61fa3ae35dea85a5e194",
+  "prompts": {},
+  "sessions": {
+    "s_62187bd5891edc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d3e7-48df-7062-bad5-bc6c01b375b3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "tinkerxi <tinkerxi@tinnove.com.cn>"
+    }
+  }
+}
