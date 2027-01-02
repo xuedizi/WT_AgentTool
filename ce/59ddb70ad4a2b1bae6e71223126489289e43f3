@@ -1,0 +1,19 @@
+AGENTS.md
+  s_62187bd5891edc::t_43d3e7fe984be0 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "ce59ddb70ad4a2b1bae6e71223126489289e43f3",
+  "prompts": {},
+  "sessions": {
+    "s_62187bd5891edc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d3e7-48df-7062-bad5-bc6c01b375b3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "tinkerxi <tinkerxi@tinnove.com.cn>"
+    }
+  }
+}
