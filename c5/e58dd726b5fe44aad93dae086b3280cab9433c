@@ -1,0 +1,25 @@
+reviews/SHOW-01-0.1.43/README.md
+  s_62187bd5891edc::t_3e6a316f6d0b95 1-31
+reviews/SHOW-01-0.1.43/rig.test.mjs
+  s_62187bd5891edc::t_e34f1ab1fa0727 1-149
+reviews/SHOW-01-0.1.43/show.patch
+  s_62187bd5891edc::t_461eea5e896679 1-626
+reviews/SHOW-01-0.1.43/show.test.mjs
+  s_62187bd5891edc::t_7a2ad06174e9e7 1-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "c5e58dd726b5fe44aad93dae086b3280cab9433c",
+  "prompts": {},
+  "sessions": {
+    "s_62187bd5891edc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d3e7-48df-7062-bad5-bc6c01b375b3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "tinkerxi <tinkerxi@tinnove.com.cn>"
+    }
+  }
+}
