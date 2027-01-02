@@ -14,11 +14,11 @@ export function geometryMeshes(B,scene,data,material,prefix){
  }
  return [...groups].map(([color,g])=>{const mesh=new B.Mesh(`${prefix}-${color}`,scene),v=new B.VertexData();Object.assign(v,g);v.applyToMesh(mesh);mesh.material=material(color);mesh.receiveShadows=true;mesh.isPickable=false;mesh.freezeWorldMatrix();return mesh;});
 }
-export function createWorld(B,scene,material,layout){
- const normal=geometryMeshes(B,scene,[...buildRoom({layout}),...buildVenue()],material,'venue');
- const photo=geometryMeshes(B,scene,buildRoom({photo:true,layout}),material,'photo');for(const mesh of photo)mesh.setEnabled(false);
+export function createWorld(B,scene,material,layout,{outsideOnly=false}={}){
+ const normal=geometryMeshes(B,scene,outsideOnly ? buildVenue() : [...buildRoom({layout}),...buildVenue()],material,'venue');
+ const photo=outsideOnly ? [] : geometryMeshes(B,scene,buildRoom({photo:true,layout}),material,'photo');for(const mesh of photo)mesh.setEnabled(false);
  // A ceiling and recessed warm cove define the indoor volume.
- normal.push(...geometryMeshes(B,scene,roomCeiling(),material,'ceiling'));
+ if(!outsideOnly)normal.push(...geometryMeshes(B,scene,roomCeiling(),material,'ceiling'));
  const lamps=[...new Set([...normal,...photo].map(m=>m.material).filter(p=>p.metadata?.surface==='light'))];
  return {normal,photo,setLightLevel(value){for(const p of lamps)p.emissiveColor=B.Color3.FromHexString(p.metadata.emissionColor).scale(value);},setPhoto(value){for(const m of normal)m.setEnabled(!value);for(const m of photo)m.setEnabled(value);},setEnabled(value){for(const m of [...normal,...photo])m.setEnabled(value);},dispose(){for(const m of [...normal,...photo])m.dispose();}};
 }

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "mila",
+    "source": "girl001.glb",
+    "sourceSHA256": "16253a4e06695856bc7791b1f71d3d42becb6d9900784081236112157806ed63",
+    "outputSHA256": "105266e195c65c49fd3b0c8742226e789e1941120acc263c91b5899deb1d0f06"
+  },
+  {
+    "id": "qingtian",
+    "source": "girl002.glb",
+    "sourceSHA256": "5c48c7cabffaa86fa36f50e1ce0e1307cddaa27ce71f324ae8be7bad996270a2",
+    "outputSHA256": "b7614a71c0c3c36a28b46acc5d681227dae95ef57fbd7c924b9a978ea9c8d4fb"
+  },
+  {
+    "id": "xiaotang",
+    "source": "girl003.glb",
+    "sourceSHA256": "19174e1202c0376eafdd35c1754003796ab70c1d1129d2928170d75195c1c602",
+    "outputSHA256": "27d8bfc57e6eee817b31823e2f16b5b3d28e1f71aaf1b5a698368920113a4cc4"
+  },
+  {
+    "id": "ruoxi",
+    "source": "girl004.glb",
+    "sourceSHA256": "3bc28014e32261de3e3b27a205e804ad302a59a8abdb3ae2bc544762aa9b7add",
+    "outputSHA256": "8048aec5653551f0b99a313d8222ecd496ecd921b8b2eb10fb713ba41499f3a4"
+  },
+  {
+    "id": "ningning",
+    "source": "girl005.glb",
+    "sourceSHA256": "31bf41760f27a301d8146c2c703e2d996d2bf611838de78495a73e01b3bcb70b",
+    "outputSHA256": "57c18030929344c697ac3031bf70cec986e444ccf7d2135825435b0fd792509c"
+  },
+  {
+    "id": "yewu",
+    "source": "woman_Ani001.glb",
+    "sourceSHA256": "7a223297a313a8deeec006c4ca8a642c0b4a1293ba7c01f78ca8d7be6dacb07c",
+    "outputSHA256": "d1d0d6dcae1f105c7fb2bf38b74beda609e65795878907ed03042ae14019b242"
+  },
+  {
+    "id": "taotao",
+    "source": "woman_Ani002.glb",
+    "sourceSHA256": "42b9e14991620a58535f8dec6570c994fad2a203f01459a221f1adf007710b77",
+    "outputSHA256": "e502ef2136c48ca14ab39671ef7465e0091b401549f140467b25a133f690c193"
+  }
+]

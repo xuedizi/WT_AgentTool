@@ -60,12 +60,13 @@ export function songCaption(view, name) {
   if (!view.hasConsole) return view.announcement;
   if (view.phase === 'exit-stage') return name + '的表演已结束。';
   if (view.error === 'media') return '歌曲加载失败，可点击「重试加载歌曲」。';
+  if (view.error === 'stalled') return '歌曲还在加载，可继续等候或重试。';
+  if (view.error === 'permission') return '点击「播放演出声音」继续。';
   switch (view.phase) {
     case 'approach-console': return name + '正在走向点歌台。';
     case 'select-song': return name + '正在点播《' + view.title + '》。';
-    case 'walk-to-stage': return name + '正在返回舞台。';
-    case 'wait-for-playback':
-      return view.error === 'permission' ? '点击「播放演出声音」开始收听。' : '正在等待音乐播放。';
+    case 'walk-to-stage': return name + '正在走向舞区。';
+    case 'wait-for-playback': return '正在等待音乐播放。';
     default: return view.announcement;
   }
 }

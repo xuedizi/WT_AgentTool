@@ -55,14 +55,7 @@ export function addRoomDetails(g,{photo=false}={}){
 }
 
 export function addVenueDetails(g){
- // Reception front flutes and a stone overhang; retain original desk footprint.
- for(let i=0;i<20;i++)g.box(-4.65+i*.145,-2.54,8.565,.025,.96,.035,'#8c7353');
- g.roundedBox(-3.25,-1.91,8,3.30,.08,1.20,.03,'#45404b');
- g.box(-3.25,-3.10,8.57,2.9,.025,.025,'#ffe0a0');
- g.box(0,.45,10.5,10.2,.10,8.5,'#242027');
- for(const x of [-4.7,4.7])g.box(x,.31,10.5,.03,.025,7.9,'#ffe0a0');
- for(const x of [-2,0,2])for(const z of [9,12.5])g.cylinder(x,.387,z,.085,.02,'#f1d3a0',16);
- for(const x of [6.7,8.9]){
+ for(const x of [6.76,8.84]){
   // Continuous rail follows the exact existing stair-post tops.
   const dy=3.2,dz=-8,length=Math.hypot(dy,dz),half=.03;
   const side=[half,0,0],up=[0,-dz/length*half,dy/length*half];
@@ -70,8 +63,4 @@ export function addVenueDetails(g){
   for(const p of [[x,-2.1,11],[x,1.1,3]])for(const [a,b]of [[-1,-1],[1,-1],[1,1],[-1,1]])corners.push(p.map((v,i)=>v+a*side[i]+b*up[i]));
   for(const [a,b,c,d]of [[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]]){g.triangle(corners[a],corners[b],corners[c],'#8c7353');g.triangle(corners[a],corners[c],corners[d],'#8c7353');}
  }
- for(const x of [6.58,8.94]){g.box(x,.14,-.1,.04,.18,6.5,'#8c7353');g.box(x,3.45,-.1,.04,.035,6.5,'#ffe0a0');}
- // A continuous ceiling over the upstairs corridor; lightweight fixed geometry.
- g.box(7.8,3.67,-1.1,2.4,.10,9.6,'#242027');
- for(const z of [-4,-1,2]){g.cylinder(7.8,3.605,z,.075,.02,'#f1d3a0',16);}
 }

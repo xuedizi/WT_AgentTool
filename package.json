@@ -1,6 +1,6 @@
 {
   "name": "ktv-game",
-  "version": "0.1.2",
+  "version": "0.1.43",
   "private": true,
   "type": "module",
   "description": "真人客人与系统服务角色的轻量 3D 商务 KTV",
@@ -18,12 +18,15 @@
     "verify:companions": "node scripts/verify-companion-runtime.mjs",
     "verify:assets": "node scripts/verify-companion-runtime.mjs --published",
     "verify:environment": "node scripts/verify-environment.mjs",
-    "test:art": "python3 -m unittest discover -s tests -p '*_test.py'"
+    "test:art": "python3 -m unittest discover -s tests -p '*_test.py'",
+    "start:livekit": "node experiments/livekit/preview.mjs"
   },
   "engines": {
     "node": ">=22.13.0"
   },
   "dependencies": {
+    "livekit-client": "2.26.3",
+    "livekit-server-sdk": "2.20.2",
     "ws": "^8.23.1"
   }
 }

@@ -1,10 +1,12 @@
 // Exercise the production importer and renderer without a GPU or image decoder.
 import { readFile, writeFile } from 'node:fs/promises';
+import {verifyNameAssets} from './verify-name-assets.mjs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { parseGLB } from './glb-tools.mjs';
 import { BabylonRenderer } from '../src/babylon-renderer.js';
-import { SceneAssets, validateAssets } from '../src/scene-assets.js';
+import { readRuntimeManifest } from './public-assets.mjs';
+import { SceneAssets } from '../src/scene-assets.js';
 import { activeCompanionIds } from '../src/companion-profiles.js';
 
 function exerciseRig(renderer, people, person, item) {
@@ -45,9 +47,20 @@ function checkCharacter(renderer, people, person) {
     assert.ok(clip.isStarted, `未播放动作片段 ${label}`);
     states.push(action);
   }
+  if (activeCompanionIds.includes(person.id) && item.definition.animations?.talk) {
+    const greeting = {...person, active:true, action:'talk', actionTime:.65, bow:.32};
+    renderer.syncPeople({time:9, people:people.map(p => p === person ? greeting : p)});
+    renderer.scene.render();
+    assert.ok(Math.abs(item.spine?.rotationQuaternion.x - Math.sin(.16)) < .001, '问好时应俯身');
+    renderer.syncPeople({time:10, people});
+    renderer.scene.render();
+    assert.ok(!item.timedClip && !item.spine, '问好后应恢复普通动作');
+  }
   if (item.definition.rig === 'rocketbox') {
     assert.ok(item.rig);
-    if (activeCompanionIds.includes(person.id)) {
+    if (activeCompanionIds.includes(person.id) || ['suit','casual','street'].includes(person.id)) {
+      for (const name of ['MBottomLip', 'L Hand', 'R Hand', 'L Finger2', 'R Finger2'])
+        assert.ok(item.rig.nodes.has('Bip01 ' + name), '缺少敬酒骨骼 ' + name);
       exerciseRig(renderer, people, person, item);
       states.push('idle','walk','sit','talk','blink');
     }
@@ -68,7 +81,15 @@ async function checkVenue(definition, load, scene) {
 }
 
 async function verify(published) {
-  const manifest = validateAssets(JSON.parse(await readFile('assets/scene.json', 'utf8')));
+  const delivery = process.argv.includes('--delivery');
+  if (published) await verifyNameAssets(delivery?'dist':'.',delivery);
+  const manifest = await readRuntimeManifest(delivery ? 'dist' : '.', {requireInvited:process.argv.includes('--require-invited')});
+  if (delivery) {
+    for (const model of [manifest.venue, ...Object.values(manifest.characters ?? {})].filter(Boolean)) {
+      assert.ok(model.delivery, '缺少优化分发文件 ' + model.url);
+      model.url = 'dist/' + model.delivery;
+    }
+  }
   const context = vm.createContext({console, setTimeout, clearTimeout, setInterval, clearInterval,
     performance, URL, TextEncoder, TextDecoder, AbortController, fetch, atob, btoa});
   for (const file of ['vendor/babylon-8.0.0.js','vendor/babylon-loaders-8.0.0.js'])
@@ -100,7 +121,7 @@ async function verify(published) {
   const renderer = Object.assign(Object.create(BabylonRenderer.prototype), {B, engine, scene,
     people:new Map(), manifest, assets, material:() => material, onStatus:message => errors.push(message)});
   try {
-    const ids = published ? Object.keys(manifest.characters ?? {}) : activeCompanionIds;
+    const ids = published ? Object.keys(manifest.characters ?? {}) : activeCompanionIds.filter(id => !manifest.standins?.includes(id));
     const people = ids.map((id, i) => ({id, asset:id, position:[(i-1)*1.3, 0, 0], angle:0, color:'#c9ad86', female:true}));
     for (const id of ids) assert.ok(manifest.characters?.[id], `assets/scene.json 缺少角色 ${id}`);
     await renderer.preparePhoto({people, time:0});
@@ -118,7 +139,7 @@ async function verify(published) {
       try { venue = await checkVenue(manifest.venue, load, scene); }
       catch (error) { throw new Error(`venue (${manifest.venue.url}): ${error.message}`); }
     }
-    return {engine:B.Engine.Version, backend:'NullEngine', scope:'实际 GLB 导入、模型实例、动作切换与释放。材质解码、GPU 画面与真机性能另行验收。', characters, venue};
+    return {standins:manifest.standins ?? [], engine:B.Engine.Version, backend:'NullEngine', scope:'实际 GLB 导入、模型实例、动作切换与释放。材质解码、GPU 画面与真机性能另行验收。', characters, venue};
   } finally { renderer.destroy(); }
 }
 

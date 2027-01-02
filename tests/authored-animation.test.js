@@ -30,7 +30,7 @@ test('Babylon imports and poses a replacement GLB at the correct point in the cl
   const B=context.BABYLON, engine=new B.NullEngine(), scene=new B.Scene(engine);
   scene.activeCamera=new B.FreeCamera('camera',B.Vector3.Zero(),scene);
   const material=new B.StandardMaterial('standin',scene);
-  const model={url:'./assets/new/luna.glb',animations:{dance:'Dance_A'}};
+  const model={url:'./assets/new/luna.glb',animations:{dance:'Dance_A',walk:'Dance_A'}};
   const renderer=Object.assign(Object.create(BabylonRenderer.prototype),{B,engine,scene,people:new Map(),
     material:()=>material,manifest:{characters:{luna:model}},onStatus:assert.fail,
     assets:new SceneAssets({load:()=>B.SceneLoader.LoadAssetContainerAsync('',animatedGLB(),scene,undefined,'.glb')})});
@@ -45,6 +45,18 @@ test('Babylon imports and poses a replacement GLB at the correct point in the cl
       assert.equal(item.model.position.y,0.1015,'feet stay on the rug across successive frames');
       const node=item.model.getDescendants().find(node=>node.name.endsWith('AnimatedRoot'));
       assert.ok(Math.abs(node.position.y-expected)<1e-4, 'elapsed '+elapsed+' rendered y='+node.position.y);
+    }
+    for (const backStep of [.25,.75]) {
+      renderer.syncPeople({time:10.5,people:[{...person,action:'walk',walking:true,backStep}]});
+      scene.render();
+      const node=item.model.getDescendants().find(node=>node.name.endsWith('AnimatedRoot'));
+      assert.ok(Math.abs(node.position.y-2*(1-backStep))<1e-4,'backward step follows the clip in reverse');
+    }
+    for (const walkPhase of [.25,.75,.5,.1]) {
+      renderer.syncPeople({time:10.8,people:[{...person,action:'walk',walking:true,walkPhase}]});
+      scene.render();
+      const node=item.model.getDescendants().find(node=>node.name.endsWith('AnimatedRoot'));
+      assert.ok(Math.abs(node.position.y-2*walkPhase)<1e-4,'recommendation step can advance and retrace');
     }
     renderer.venueRoot=new B.TransformNode('custom-venue',scene);
     renderer.syncPeople({time:11,people:[{...person,action:'idle'}]});

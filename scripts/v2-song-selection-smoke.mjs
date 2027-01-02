@@ -47,16 +47,22 @@ try {
   const button = (name) => page.getByRole('button', { name, exact: true });
   await page.goto(url.href);
   await page.getByLabel('邮箱地址').fill('song-selection-smoke@example.org');
-  await button('进入体验').click();
+  await page.getByLabel('贵姓').fill('欧阳');
+  await button('仅文字进入').click();
   await page.getByText('潮流街头', { exact: true }).click();
   await button('开始体验').click();
-  await button('上车').click();
+  await button('房间操作').click();
   await button('跳过行车').click();
   await button('直接入座').click();
-  await button('请安姐带人进来').click();
+  await button('现在带进来').click();
   const introDuration = Object.values(introductions).reduce((total, guest) => total + guest.duration, 0);
-  await button('邀请艾莉入座').click({ timeout: introDuration + 5000 });
+  await page.locator('.companion-invite').first().waitFor({state:'attached', timeout: introDuration + 20000});
+  await button('房间操作').click();
+  await button('邀请艾莉入座').click();
+  await button('音乐与声音').click();
   await button('本机静音').click();
+  await button('房间操作').click();
+  await button('娱乐中心').waitFor({ timeout: 20000 });
   await page.locator('.lounge-viewport[data-scene="ready"]').waitFor();
   const roomId = await page.evaluate(async () => (await (await fetch('/api/me')).json()).roomId);
   const roomPath = '/api/rooms/' + encodeURIComponent(roomId);
@@ -91,6 +97,7 @@ try {
     });
   }
   await page.getByText('包厢成员 · 10 / 10',{exact:true}).waitFor();
+  await button('房间操作').click();
   for (const command of peers) {
     await command('journey.advance'); await command('journey.skip'); await command('journey.skip');
   }
@@ -151,6 +158,7 @@ try {
     return route.continue();
   });
 
+  await button('房间操作').click();
   await button('请安姐安排跳舞').click();
   const initial = await until(0, 'First show snapshot', (state) => !!state.segment);
   const roster = await (await page.request.get(new URL(roomPath, url).href)).json();

@@ -48,6 +48,7 @@ test('opening a populated three-seat database admits ten through its existing in
     assert.equal(original.revision, 12);
     assert.equal(original.self.memberId, 'm1');
     assert.equal(original.self.companionId, 'iris');
+    assert.equal(original.members[0].name, '来宾');
     assert.equal(db.prepare("SELECT offline_deadline FROM members WHERE id='m2'").get().offline_deadline, 82000);
     assert.equal(db.prepare("SELECT first_bid_at FROM trial_visits WHERE member_id='m1'").get().first_bid_at, 1234);
     applyRoomCommand(db, 'g1', 'room', { id: 'board', type: 'journey.advance' }, 3000, () => assert.fail('duplicate command was replayed'));

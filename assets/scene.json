@@ -2,6 +2,9 @@
   "version": 1,
   "venue": { "url": "./assets/venues/changle-weiyang.glb", "preset": "changle-weiyang" },
   "characters": {
+    "suit": { "url": "./assets/characters/suit.glb", "rig": "rocketbox" },
+    "casual": { "url": "./assets/characters/casual.glb", "rig": "rocketbox" },
+    "street": { "url": "./assets/characters/street.glb", "rig": "rocketbox" },
     "hostess": {
       "url": "./assets/characters/hostess.glb",
       "scale": 1,
@@ -55,6 +58,34 @@
         "look": "look",
         "reveal": "reveal"
       }
+    },
+    "mila": {
+      "url": "./assets/characters/mila.glb",
+      "animations": { "idle": "idle", "walk": "walk", "sit": "sit", "talk": "talk", "selectSong": "selectSong", "dance": "dance" }
+    },
+    "qingtian": {
+      "url": "./assets/characters/qingtian.glb",
+      "animations": { "idle": "idle", "walk": "walk", "sit": "sit", "talk": "talk", "selectSong": "selectSong", "dance": "dance" }
+    },
+    "xiaotang": {
+      "url": "./assets/characters/xiaotang.glb",
+      "animations": { "idle": "idle", "walk": "walk", "sit": "sit", "talk": "talk", "selectSong": "selectSong", "dance": "dance" }
+    },
+    "ruoxi": {
+      "url": "./assets/characters/ruoxi.glb",
+      "animations": { "idle": "idle", "walk": "walk", "sit": "sit", "talk": "talk", "selectSong": "selectSong", "dance": "dance" }
+    },
+    "ningning": {
+      "url": "./assets/characters/ningning.glb",
+      "animations": { "idle": "idle", "walk": "walk", "sit": "sit", "talk": "talk", "selectSong": "selectSong", "dance": "dance" }
+    },
+    "yewu": {
+      "url": "./assets/characters/yewu.glb",
+      "animations": { "idle": "idle", "walk": "walk", "sit": "sit", "talk": "talk", "selectSong": "selectSong", "dance": "performance" }
+    },
+    "taotao": {
+      "url": "./assets/characters/taotao.glb",
+      "animations": { "idle": "idle", "walk": "walk", "sit": "sit", "talk": "talk", "selectSong": "selectSong", "dance": "performance" }
     }
   }
 }

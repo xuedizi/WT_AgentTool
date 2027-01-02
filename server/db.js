@@ -38,6 +38,9 @@ function initialize(db) {
   if (!columns.some((column) => column.name === 'offline_deadline')) {
     db.exec('ALTER TABLE members ADD COLUMN offline_deadline INTEGER');
   }
+  if (!columns.some(column => column.name === 'display_title')) {
+    db.exec('ALTER TABLE members ADD COLUMN display_title TEXT');
+  }
   migrateMemberCapacity(db);
   db.exec('CREATE INDEX IF NOT EXISTS members_deadline ON members(offline_deadline)');
   if (

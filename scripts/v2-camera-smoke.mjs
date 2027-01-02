@@ -30,7 +30,6 @@ async function enter(context, entry = url.href) {
   });
   page.on('websocket', (ws) => ws.on('framesent', ({ payload }) => board(JSON.parse(payload).command)));
   await page.addInitScript(() => {
-    window.boardEvents = 0;
     let mounted;
     const observer = new MutationObserver(() => {
       const view = document.querySelector('.lounge-viewport');
@@ -42,11 +41,11 @@ async function enter(context, entry = url.href) {
       }
     });
     observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-scene'] });
-    document.addEventListener('ktv-board', () => window.boardEvents++);
   });
   await page.goto(entry);
   await page.getByLabel('邮箱地址').fill('camera-smoke@example.org');
-  await button(page, '进入体验').click();
+  await page.getByLabel('贵姓').fill('欧阳');
+  await button(page, '仅文字进入').click();
   await page.getByText('潮流街头', { exact: true }).click();
   await button(page, '开始体验').click();
   return { page, commands };
@@ -91,11 +90,45 @@ async function saveView(page, file) {
   if (screenshots) await page.locator(ready + ' canvas').screenshot({ path: join(screenshots, file + '.png') });
 }
 
+async function checkScreen(page) {
+  await nextFrames(page);
+  await checkDockEdges(page);
+  const metrics = await page.locator(ready + ' canvas').evaluate(canvas => {
+    const {x, y, width, height} = canvas.getBoundingClientRect();
+    const root = document.documentElement;
+    return {
+      bounds: [x, y, width, height], expected: [0, 0, innerWidth, innerHeight],
+      scroll: [root.scrollWidth, root.scrollHeight], pixels: [canvas.width, canvas.height]
+    };
+  });
+  assert.deepEqual(metrics.bounds, metrics.expected);
+  assert.deepEqual(metrics.scroll, metrics.expected.slice(2));
+  const [, , width, height] = metrics.bounds;
+  const [w, h] = metrics.pixels;
+  assert.ok(Math.abs(w * height - h * width) <= width + height, '画布与视口比例不符');
+  assert.ok(w >= Math.min(width, 1920) && h >= Math.min(height, 1080), '绘制分辨率过低');
+}
+
+async function checkDockEdges(page) {
+  const offsets = await page.locator('header').evaluate(header => {
+    const style = getComputedStyle(header);
+    const room = header.querySelector('[aria-controls="room-left"]').getBoundingClientRect();
+    const music = header.querySelector('[aria-controls="room-right"]').getBoundingClientRect();
+    return [room.left - parseFloat(style.paddingLeft), innerWidth - music.right - parseFloat(style.paddingRight)];
+  });
+  assert.deepEqual(offsets, [0, 0], 'Room and music must stay at opposite edges of the top bar');
+}
+
 async function exercise({ width, height, dpr, touch }) {
   const context = await browser.newContext({
     viewport: { width, height }, deviceScaleFactor: dpr, hasTouch: touch, isMobile: touch
   });
   try {
+    const outfit = Promise.withResolvers();
+    await context.route('**/characters/street.glb', async route => {
+      await outfit.promise;
+      await route.continue();
+    });
     const { page, commands } = await enter(context);
     const cdp = await context.newCDPSession(page);
     const sendTouch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
@@ -117,13 +150,67 @@ async function exercise({ width, height, dpr, touch }) {
     const reset = button(page, '回正视角');
     const canvas = page.locator(ready + ' canvas');
     await canvas.waitFor();
+    const light = page.locator('header .room-light');
+    const viewPicker = page.getByRole('combobox', {name: '今夜有约观景位置'});
+    assert.ok(await viewPicker.isHidden());
+    assert.ok(await light.isHidden(), 'No hall lighting control during the journey');
+    const roomToggle = button(page, '房间操作');
+    const musicToggle = button(page, '音乐与声音');
+    for (const toggle of [roomToggle, musicToggle]) {
+      assert.equal(await toggle.innerText(), '');
+      assert.equal(await toggle.locator('svg').count(), 1);
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+      assert.ok(await toggle.evaluate(el => !!el.closest('header') && document.getElementById(el.getAttribute('aria-controls')).hidden));
+    }
+    if (!touch) {
+      const initialView = await angles(page);
+      await roomToggle.click();
+      await page.locator('.room-left').waitFor();
+      await musicToggle.click();
+      assert.ok(await page.locator('.room-left').isHidden());
+      await page.locator('.room-right').waitFor();
+      await roomToggle.focus();
+      await page.keyboard.press('Escape');
+      assert.ok(await page.locator('.room-right').isHidden());
+      assert.ok(await musicToggle.evaluate(el => el === document.activeElement));
+      await roomToggle.click();
+      await canvas.click();
+      assert.ok(await page.locator('.room-left').isHidden());
+      sameView(initialView, await angles(page));
+      for (const [w, h] of [[1920,1080], [3440,1440], [3840,2160]]) {
+        await page.setViewportSize({width:w, height:h});
+        await checkScreen(page);
+      }
+      await page.setViewportSize({width, height});
+      await musicToggle.click();
+      await button(page, '进入全屏').click();
+      await button(page, '退出全屏').waitFor();
+      await page.locator('.room-right').waitFor({state: 'hidden'});
+      await checkScreen(page);
+      await roomToggle.click();
+      await button(page, '退出全屏').click();
+      await button(page, '进入全屏').waitFor();
+      await page.locator('.room-left').waitFor({state: 'hidden'});
+    } else {
+      await page.setViewportSize({width:height, height:width});
+      await button(page, '房间操作').waitFor();
+      await checkScreen(page);
+      await page.setViewportSize({width, height});
+    }
+    await checkScreen(page);
     assert.equal(await page.locator('.lounge-viewport canvas').count(), 1);
     const rect = await canvas.boundingBox();
     let peer;
     if (!touch) {
+      await roomToggle.click();
       await button(page, '邀请朋友').click();
       const partner = await browser.newContext({ viewport: { width, height } });
+      await partner.route('**/characters/street.glb', async route => {
+        await outfit.promise;
+        await route.continue();
+      });
       const { page: friend } = await enter(partner, await page.getByLabel('包厢邀请链接').inputValue());
+      await roomToggle.click();
       await friend.locator(ready).waitFor();
       peer = { context: partner, page: friend, view: await angles(friend) };
     }
@@ -141,7 +228,7 @@ async function exercise({ width, height, dpr, touch }) {
       await page.mouse.move(door.x, door.y, { steps: 4 });
       await page.mouse.up();
       await nextFrames(page);
-      assert.equal(await page.evaluate(() => window.boardEvents), 0);
+      assert.equal(commands.length, 0);
       if (await reset.isVisible()) {
         await reset.click();
         await reset.waitFor({ state: 'hidden' });
@@ -155,7 +242,7 @@ async function exercise({ width, height, dpr, touch }) {
       await sendTouch('touchEnd', []);
       await nextFrames(page);
       sameView(startView, await angles(page));
-      assert.equal(await page.evaluate(() => window.boardEvents), 0);
+      assert.equal(commands.length, 0);
       await sendTouch('touchStart', [{ ...door, id: 1 }]);
       await sendTouch('touchCancel', []);
     }
@@ -166,10 +253,10 @@ async function exercise({ width, height, dpr, touch }) {
     assert.ok(right > 0.52 && right < 0.9, 'Quarter-width right drag yaw: ' + right);
     assert.ok(rotated.pitch - startView.pitch > 0.11, 'Upward drag must raise the camera');
     await reset.waitFor();
+    assert.ok(await reset.evaluate(el => el.closest('header') && el.querySelector('svg') && !el.innerText));
     await nextFrames(page);
     sameView(rotated, await angles(page));
     assert.equal(commands.length, 0);
-    assert.equal(await page.evaluate(() => window.boardEvents), 0);
     if (peer) {
       sameView(peer.view, await angles(peer.page));
       assert.ok(await button(peer.page, '回正视角').isHidden());
@@ -180,7 +267,7 @@ async function exercise({ width, height, dpr, touch }) {
     if (touch) await page.touchscreen.tap(door.x, door.y);
     else await page.mouse.click(door.x, door.y);
     await nextFrames(page);
-    assert.equal(await page.evaluate(() => window.boardEvents), 0, 'Empty space cannot board the taxi');
+    assert.equal(commands.length, 0, 'Empty space cannot board the taxi');
     await reset.focus();
     await page.keyboard.press('Enter');
     await reset.waitFor({ state: 'hidden' });
@@ -195,20 +282,43 @@ async function exercise({ width, height, dpr, touch }) {
     const hit = await doorCenter(page);
     if (touch) await page.touchscreen.tap(hit.x, hit.y);
     else await page.mouse.click(hit.x, hit.y);
-    await page.waitForFunction(() => window.boardEvents > 0);
+    await nextFrames(page);
+    assert.equal(commands.length, 0, 'Tapping a door cannot bypass the outfit wait');
+    assert.equal(await page.getByRole('button',{name:'上车',includeHidden:true}).count(), 0);
+    outfit.resolve();
     await page.getByRole('heading', { name: '前往今夜有约', includeHidden: true }).waitFor({ state: 'attached' });
-    assert.equal(await page.evaluate(() => window.boardEvents), 1, 'One pick event per tap');
-    assert.equal(commands.length, 1, 'One board command per tap');
+    assert.equal(commands.length, 1, 'Exactly one automatic departure after loading');
     console.log('PASS', label, 'door at', hit, 'right drag degrees', (right * 180 / Math.PI).toFixed(1),
       'mount to first frame ms', Math.round(await page.evaluate(() => window.firstSceneMs)));
     if (touch && dpr === 2) {
       await button(page, '房间操作').click();
       await button(page, '跳过行车').click();
       await button(page, '直接入座').click();
-      await button(page, '摇骰子 067').waitFor();
+      await button(page, '娱乐中心').waitFor();
       await button(page, '房间操作').click();
+      // Let the scripted arrival finish before checking the user's camera orientation.
+      // A pending offer restarts its camera shot after the dice dialog closes.
+      await button(page, '等会儿再带').click({timeout: 45000});
+      await button(page, '等会儿再带').waitFor({state: 'hidden'});
+      await viewPicker.waitFor({timeout: 45000});
+      await viewPicker.selectOption({label: '我的座位'});
+      await nextFrames(page);
       await drag(middle, rect.width * 0.25, 0);
       const seated = await angles(page);
+      await light.waitFor();
+      assert.equal(await light.innerText(), '');
+      assert.equal(await light.locator('svg').count(), 1);
+      assert.equal(await light.getAttribute('aria-label'), '蓝金灯光');
+      const bounds = await light.boundingBox();
+      assert.ok(bounds.width >= 44 && bounds.height >= 44);
+      assert.ok(bounds.y + bounds.height <= (await page.locator('header').boundingBox()).height);
+      await light.tap();
+      assert.equal(await light.getAttribute('aria-label'), '鎏金灯光');
+      assert.equal(await light.getAttribute('aria-pressed'), 'true');
+      await nextFrames(page);
+      sameView(seated, await angles(page));
+      await page.keyboard.press('l');
+      assert.equal(await light.getAttribute('aria-pressed'), 'false');
       await button(page, '音乐与声音').click();
       await page.getByText('声音设置', { exact: true }).click();
       const slider = page.getByRole('slider', { name: '演出音量' });
@@ -217,12 +327,53 @@ async function exercise({ width, height, dpr, touch }) {
       await slider.press('ArrowLeft');
       assert.ok(Number(await slider.inputValue()) < initial);
       await button(page, '房间操作').click();
+      await button(page, '娱乐中心').click();
       await button(page, '摇骰子 067').click();
       await page.getByRole('dialog', { name: '摇骰子 067' }).waitFor();
+      await page.keyboard.press('l');
+      assert.equal(await light.getAttribute('aria-pressed'), 'false');
       await button(page, '收起骰桌').click();
       await nextFrames(page);
       sameView(seated, await angles(page));
       console.log('PASS drawer volume and dice dialog preserve seated camera');
+      assert.deepEqual(await viewPicker.locator('option').allTextContents(),
+        ['全厅', '月洞', '舞台', '俯瞰', '我的座位', '自动导览']);
+      await viewPicker.selectOption({label: '舞台'});
+      await reset.waitFor({state: 'hidden'});
+      await nextFrames(page);
+      await drag(middle, rect.width * 0.2, 0);
+      await reset.waitFor();
+      await checkDockEdges(page);
+      for (const control of [reset, viewPicker, roomToggle, musicToggle]) {
+        assert.ok(await control.evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          return rect.width >= 44 && rect.height >= 44 && rect.bottom <= el.closest('header').getBoundingClientRect().bottom &&
+            el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+        }));
+      }
+      await reset.tap();
+      await reset.waitFor({state: 'hidden'});
+      assert.equal(await viewPicker.inputValue(), '舞台');
+      await page.setViewportSize({width: 320, height: 568});
+      const more = button(page, '更多显示选项');
+      await checkDockEdges(page);
+      await more.tap();
+      await viewPicker.waitFor();
+      await light.tap();
+      assert.equal(await light.getAttribute('aria-pressed'), 'true');
+      assert.equal(await more.getAttribute('aria-expanded'), 'false');
+      await more.tap();
+      await roomToggle.tap();
+      assert.equal(await more.getAttribute('aria-expanded'), 'false');
+      await musicToggle.tap();
+      assert.equal(await roomToggle.getAttribute('aria-expanded'), 'false');
+      assert.equal(await musicToggle.getAttribute('aria-expanded'), 'true');
+      await page.keyboard.press('Escape');
+      assert.equal(await musicToggle.getAttribute('aria-expanded'), 'false');
+      await page.setViewportSize({width, height});
+      await viewPicker.waitFor();
+      assert.ok(await more.isHidden());
+      console.log('PASS top bar view picker and reset preserve the selected view');
     }
   } finally {
     await context.close();
@@ -275,19 +426,21 @@ async function leaveDuringLoad() {
     const route = await pending.promise;
     await page.locator('.lounge-viewport[data-scene="loading"]').waitFor();
     page.once('dialog', (dialog) => dialog.accept());
+    await button(page, '房间操作').click();
     await button(page, '离开包厢').click();
-    await button(page, '开始体验').waitFor();
+    await button(page, '仅文字进入').waitFor();
     await route.continue();
     await page.waitForFunction(() => !!window.BABYLON?.Engine);
     assert.equal(await page.evaluate(() => BABYLON.Engine.Instances.length), 0);
     assert.equal(await page.locator('.scene-canvas').count(), 0);
-    await button(page, '开始体验').click();
+    await button(page, '仅文字进入').click();
     await page.locator(ready + ' canvas').waitFor();
     await nextFrames(page);
     assert.equal(await page.evaluate(() => BABYLON.Engine.Instances.length), 1);
     page.once('dialog', (dialog) => dialog.accept());
+    await button(page, '房间操作').click();
     await button(page, '离开包厢').click();
-    await button(page, '开始体验').waitFor();
+    await button(page, '仅文字进入').waitFor();
     assert.equal(await page.evaluate(() => BABYLON.Engine.Instances.length), 0);
     console.log('PASS leave during engine download, re-enter, leave after rendering');
   } finally {
@@ -318,6 +471,8 @@ async function recover() {
       return route.abort();
     });
     await context.addInitScript(() => {
+      // Count only the mount attempt, excluding speculative outfit and entry downloads.
+      Object.defineProperty(navigator.connection, 'saveData', { value: true });
       window.deniedWebGL = 0;
       window.blockWebGL = true;
       const getContext = HTMLCanvasElement.prototype.getContext;
@@ -328,6 +483,11 @@ async function recover() {
         }
         return getContext.call(this, type, ...args);
       };
+    });
+    const outfit = Promise.withResolvers();
+    await context.route('**/characters/street.glb', async route => {
+      await outfit.promise;
+      await route.continue();
     });
     const { page, commands } = await enter(context);
     const retry = button(page, '重试 3D');
@@ -366,7 +526,8 @@ async function recover() {
       glbFailures++;
       return route.abort();
     });
-    await button(page, '上车').click();
+    outfit.resolve();
+    await button(page, '房间操作').click();
     await button(page, '跳过行车').click();
     await page.waitForFunction(() => {
       const host = BABYLON.Engine.LastCreatedScene.getMeshByName('hostess-face');
@@ -375,7 +536,19 @@ async function recover() {
     assert.ok(glbFailures > 0);
     await nextFrames(page);
     assert.equal(await page.locator(ready + ' canvas').count(), 1);
-    console.log('PASS engine blocked, WebGL denied, retry, context loss/recovery, one missing GLB with visible stand-in');
+    const modelRetry = button(page, '安姐暂用替身 · 重新加载');
+    await modelRetry.waitFor();
+    await page.unroute(new URL(manifest.characters.hostess.url, url.origin).href);
+    await page.evaluate(() => { window.beforeRetry = BABYLON.Engine.LastCreatedScene; });
+    await modelRetry.evaluate(el => { el.click(); el.click(); });
+    await page.waitForFunction(() => {
+      const scene = BABYLON.Engine.LastCreatedScene;
+      const host = scene.getMeshByName('hostess-face');
+      return host && !host.isEnabled() && !!scene.getTransformNodeByName('hostess:model');
+    });
+    assert.equal(await modelRetry.count(), 0);
+    assert.ok(await page.evaluate(() => window.beforeRetry === BABYLON.Engine.LastCreatedScene));
+    console.log('PASS engine retry, context recovery, stand-in and isolated GLB recovery');
   } finally {
     await context.close();
   }

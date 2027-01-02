@@ -25,3 +25,26 @@ test('虚构 accessor、骨骼节点或缺少蒙皮属性不能通过技术检�
   j=>{delete j.nodes.find(n=>n.skin!==undefined).skin;}
  ]){const {json,binary}=parseGLB(source);corrupt(json);assert.throws(()=>inspectCharacterGLB(writeGLB(json,binary)),/accessor|骨骼|蒙皮/);}
 });
+
+test('三套顾客造型各有可发布的写实骨骼模型、对应选装图和来源摘要', async () => {
+ const { createHash } = await import('node:crypto');
+ const { readPublishedModels, publicAsset } = await import('../scripts/public-assets.mjs');
+ const { outfits } = await import('../v2/portraits.js');
+ const models = await readPublishedModels(process.cwd());
+ const { guests } = JSON.parse(await readFile('art-sources/rocketbox/guests.json','utf8'));
+ const { characters } = JSON.parse(await readFile('assets/scene.json','utf8'));
+ for (const id of Object.keys(outfits)) {
+  const { url, rig } = characters[id];
+  const portrait = '/assets/portraits/' + id + '.jpg';
+  assert.equal(rig, 'rocketbox');
+  assert.equal(url, './' + guests[id].file);
+  assert.ok(publicAsset(url.slice(1), models) && publicAsset(portrait, models));
+  assert.ok((await readFile('.' + portrait)).length > 10000);
+  const bytes = await readFile(url);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), guests[id].outputSHA256);
+  const report = inspectCharacterGLB(bytes);
+  assert.equal(report.bones, 80);
+  assert.deepEqual(report.problems, []);
+ }
+ assert.ok(!publicAsset('/assets/portraits/draft.jpg', models));
+});

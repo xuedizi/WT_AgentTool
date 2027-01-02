@@ -1,3 +1,10 @@
+import { createNightStreet } from './night-street.js';
+import { createArrivalDecor, stairEnclosure } from './arrival-decor.js';
+import { poseDuet } from './duet-motion.js';
+import { poseDress } from './beibei-dance.js';
+import { poseWaiter, prepareUniform } from './table-service.js';
+import { caseDisplay } from './beer-case.js';
+import { poseToast } from './toast-motion.js';
 import { defaultLayout } from '../src/scene-layout.js';
 import { roomSurfaceOffset } from '../src/world.js';
 import { Geometry } from '../src/geometry.js';
@@ -16,189 +23,113 @@ export function createProps(renderer, layout = defaultLayout) {
     }
     return root;
   }
-  function sign(parent, text, width, height, x, y, z, background, ink) {
-    const plane = B.MeshBuilder.CreatePlane(
-      text,
-      { width, height, sideOrientation: B.Mesh.DOUBLESIDE },
-      scene
-    );
-    const tex = new B.DynamicTexture(text, { width: 1024, height: 192 }, scene, false);
-    const c = tex.getContext();
-    c.fillStyle = background;
-    c.fillRect(0, 0, 1024, 192);
-    c.fillStyle = ink;
-    c.font = '600 100px sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(text, 512, 101, 950);
-    tex.update();
-    const m = new B.StandardMaterial(text, scene);
-    m.emissiveTexture = tex;
-    m.disableLighting = true;
-    m.backFaceCulling = false;
-    plane.material = m;
-    plane.parent = parent;
-    plane.position.set(x, y, z);
-    return plane;
-  }
-  const stairHall = group('stair-hall', (g) => {
-    g.box(9.12, 0.1, 7.2, 0.19, 7.0, 10.45, '#443944');
-    g.box(5.8, -3.37, 9.4, 7.5, 0.24, 5.9, '#4c4047');
-    const panel = '#39313a', ceiling = '#242027';
-    // Wrap the opening from reception to the foot of the staircase.
-    g.box(5.08, -1.42, 7.99, 0.16, 3.68, 3.62, panel);
-    g.box(5.08, -1.42, 13.56, 0.16, 3.68, 2.63, panel);
-    g.box(7.09, 0.18, 12.33, 4.18, 7.0, 0.16, panel);
-    g.box(5.85, 0.18, 9.76, 1.56, 7, 0.16, panel);
-    g.box(6.56, 0.18, 6.39, 0.16, 7, 6.89, panel);
-    g.box(5.06, 2.02, 11.01, 0.16, 3.32, 2.63, panel);
-    g.box(7.11, 3.66, 7.71, 4.2, 0.12, 9.31, ceiling);
-    for (const z of [5.0, 7.8, 10.6]) {
-      g.box(7.79, 3.58, z, 0.64, 0.06, 0.19, '#b39a70');
-      g.box(7.79, 3.54, z, 0.53, 0.035, 0.12, '#ffe0a0');
-    }
-    // The upper hall bends west before meeting the lounge door.
-    g.box(6.26, 3.68, -5.0, 5.63, 0.12, 2.27, ceiling);
-    g.box(6.26, -0.13, -5.0, 5.63, 0.22, 2.3, '#493b47');
-    g.box(3.53, 1.8, -5.0, 0.16, 3.81, 2.29, panel);
-    g.box(5.71, 1.8, -3.94, 1.82, 3.81, 0.16, panel);
-    g.box(6.55, 1.8, -3.65, 0.15, 3.81, 0.66, panel);
-    g.box(5.63, 3.59, -5.0, 0.63, 0.035, 0.12, '#ffe0a0');
-    for (let i = 0; i < 16; i++) {
-      const z = 3.15 + i * 0.55,
-        floor = -(z - 3) * 0.4;
-      g.box(8.99, floor + 1.4, z, 0.055, 3.1, 0.06, '#776267');
-      if (i % 3 === 0) {
-        g.box(8.91, floor + 1.8, z, 0.12, 0.36, 0.17, '#b99166');
-        g.box(8.84, floor + 1.8, z, 0.035, 0.25, 0.1, '#ffe0a0');
-      }
-    }
-  });
-  const street = group('night-street', (g) => {
-    g.box(-14, -3.65, 18, 160, 0.4, 110, '#322e39');
-    g.box(-15, -3.37, 19, 120, 0.3, 11, '#383345');
-    for (let i = -18; i <= 10; i++) {
-      const x = i * 3.5;
-      g.box(x, -3.21, 20.9, 1.7, 0.018, 0.09, '#cbb993');
-      if (x > -7 && x < 12) continue; // Reception and its stairwell fill this block.
-      const height = 4 + Math.abs((i * 7) % 9);
-      g.box(x, height / 2 - 3.2, 10, 3.4, height, 4, '#353444');
-      g.box(x, -1.8, 12.09, 3.2, 2.6, 0.18, i % 2 ? '#45415a' : '#4a3640');
-      g.box(x, -0.89, 12.2, 2.8, 0.09, 0.1, i % 2 ? '#ffe0a0' : '#bf829b');
-      for (let floor = 1; floor < height / 1.35; floor++)
-        for (const dx of [-0.92, 0, 0.92])
-          g.box(x + dx, floor * 1.25 - 0.9, 12.04, 0.54, 0.52, 0.06, (floor + i) % 3 ? '#8b7978' : '#e1c094');
-      if (i % 2 === 0) {
-        g.cylinder(x, -1.15, 14.1, 0.045, 4.2, '#685d67');
-        g.box(x, 0.92, 14.32, 0.44, 0.1, 0.7, '#e1c094');
-      }
-    }
-    // Opposite sidewalk and low-rise shopfronts continue past both ends of the ride.
-    g.box(-14, -3.22, 28.4, 103, 0.27, 5.5, '#51484a');
-    for (let i = -10; i <= 6; i++) {
-      const x = i * 6, height = 5 + Math.abs((i * 3) % 7);
-      const face = i % 2 ? '#45415a' : '#4a3640';
-      g.box(x, height / 2 - 3.2, 33.5, 5.93, height, 6, '#353444');
-      g.box(x, -1.72, 30.47, 5.76, 2.72, 0.14, face);
-      g.box(x, -0.54, 30.30, 5.54, 0.12, 0.40, i % 3 ? '#bf829b' : '#ffe0a0');
-      for (const dx of [-1.9, 0, 1.9]) {
-        g.box(x + dx, -1.81, 30.33, 1.58, 1.70, 0.11, '#374252');
-        for (let y = 0.58; y < height - 3.6; y += 1.8)
-          g.box(x + dx, y, 30.45, 0.92, 0.68, 0.13, i % 3 ? '#8b7978' : '#e1c094');
-      }
-      if (i % 2 === 0) {
-        g.cylinder(x, -1.03, 26.4, 0.05, 4.18, '#685d67');
-        g.box(x, 1.03, 26.49, 0.27, 0.12, 0.61, '#ffe0a0');
-      }
-    }
-    for (const end of [-67, 41]) {
-      for (let i = 0; i < 4; i++) {
-        const height = 5.6 + (i % 3) * 1.85, z = 11.8 + i * 5.75;
-        g.box(end, height / 2 - 3.2, z, 4.1, height, 5.68, '#45415a');
-        for (let y = -0.8; y < height - 3.6; y += 1.4)
-          g.box(end - Math.sign(end) * 2.07, y, z, 0.09, 0.46, 3.7, '#8b7978');
-      }
-    }
-  });
-  const sky = B.MeshBuilder.CreateSphere(
-    'dusk-sky',
-    { diameter: 155, segments: 24, sideOrientation: B.Mesh.BACKSIDE },
-    scene
-  );
-  const skyPaint = new B.StandardMaterial('sky-gradient', scene);
-  const skyMap = new B.DynamicTexture('nightfall', { width: 16, height: 256 }, scene, false);
-  const skyCanvas = skyMap.getContext(),
-    gradient = skyCanvas.createLinearGradient(0, 0, 0, 256);
-  gradient.addColorStop(0, '#232437');
-  gradient.addColorStop(0.46, '#56455d');
-  gradient.addColorStop(0.63, '#34344c');
-  gradient.addColorStop(1, '#222338');
-  skyCanvas.fillStyle = gradient;
-  skyCanvas.fillRect(0, 0, 16, 256);
-  skyMap.update();
-  skyPaint.emissiveTexture = skyMap;
-  skyPaint.disableLighting = true;
-  skyPaint.fogEnabled = false;
-  sky.material = skyPaint;
-  sky.isPickable = false;
-  sky.parent = street;
-  sky.position.set(-14, 0, 20);
-  sign(street, '今 夜 有 约   K T V', 5.45, 0.63, 0, 0.66, 15.05, '#2d2028', '#f1d2a3');
-  const taxi = group('city-taxi', (g) => {
-    const paint = '#b88548',
-      gold = '#d5a453',
-      trim = '#332f37',
-      glass = '#475361';
-    g.roundedBox(0, 0.57, 0, 4.55, 0.69, 1.83, 0.2, paint);
-    g.roundedBox(0.04, 0.79, 0, 4.22, 0.36, 1.78, 0.13, gold);
-    g.roundedBox(-0.12, 1.06, 0, 2.43, 0.77, 1.5, 0.23, trim);
-    g.roundedBox(-0.14, 1.16, 0, 2.21, 0.58, 1.53, 0.18, glass);
-    g.roundedBox(-0.1, 1.47, 0, 1.92, 0.1, 1.56, 0.045, gold);
-    g.roundedBox(-0.1, 1.61, 0, 0.64, 0.21, 0.4, 0.05, '#ffe0a0');
-    for (const s of [-1, 1]) {
-      g.box(0.18, 1.15, s * 0.77, 0.1, 0.57, 0.035, trim);
-      g.box(-1.86, 0.65, s * 0.91, 0.51, 0.09, 0.035, '#d0ad79');
-      g.box(1.97, 0.76, s * 0.8, 0.42, 0.17, 0.12, '#ffe0a0');
-      g.box(-2.12, 0.7, s * 0.78, 0.16, 0.2, 0.2, '#b65352');
-      for (const x of [-1.4, 1.4]) {
-        g.orb(x, 0.4, s * 0.87, 0.41, 0.41, 0.14, '#23232a');
-        g.orb(x, 0.4, s * 0.98, 0.245, 0.245, 0.045, '#929398');
-        g.orb(x, 0.4, s * 1.015, 0.09, 0.09, 0.02, '#4c4b52');
-      }
-    }
-    g.box(2.25, 0.52, 0, 0.05, 0.16, 0.81, trim);
-    g.box(2.29, 0.48, 0, 0.04, 0.15, 0.38, '#bdac79');
-  });
-  sign(taxi, 'T A X I', 0.57, 0.14, -0.1, 1.61, 0.207, '#efd295', '#292537');
-  const carDoor = group('taxi-door', (g) => {
-    g.roundedBox(-0.51, 0, 0, 1.04, 0.52, 0.075, 0.035, '#cb954b');
-    g.roundedBox(-0.51, 0.43, 0, 1.01, 0.46, 0.065, 0.03, '#374252');
-    g.box(-0.51, 0.66, 0, 1.03, 0.045, 0.08, '#c99a62');
-    g.box(-0.84, 0.11, 0.06, 0.16, 0.04, 0.025, '#e1c094');
-  });
-  carDoor.parent = taxi;
-  for (const mesh of taxi.getChildMeshes()) mesh.isPickable = true;
-  carDoor.position.set(0.18, 0.72, 0.91);
+  let street, arrivalDecor, stairHall;
   const tray = group('welcome-tray', (g) => {
-    g.roundedBox(0, 0.026, 0, 0.94, 0.045, 0.55, 0.02, '#bd9a6d');
-    g.cylinder(-0.2, 0.065, 0, 0.22, 0.05, '#ece0c7', 18);
-    for (let i = 0; i < 9; i++)
-      g.orb(
-        -0.2 + Math.cos(i * 2.4) * 0.15,
-        0.12 + (i === 8 ? 0.1 : 0),
-        Math.sin(i * 2.4) * 0.14,
-        0.076,
-        0.072,
-        0.07,
-        ['#a85358', '#cf984a', '#718553'][i % 3]
-      );
-    for (const z of [-0.12, 0.12]) {
-      g.cylinder(0.22, 0.18, z, 0.062, 0.27, '#547455', 12);
-      g.cylinder(0.22, 0.34, z, 0.029, 0.085, '#547455', 12);
-      g.cylinder(0.22, 0.2, z, 0.064, 0.09, '#ddc285', 12);
-      g.cylinder(0.22, 0.389, z, 0.033, 0.022, '#b99166', 12);
+    g.roundedBox(0, .021, 0, .68, .04, .43, .018, '#b78b54');
+    g.roundedBox(0, .041, 0, .665, .014, .417, .006, '#35212b');
+    for (const side of [-1,1]) {
+      g.roundedBox(side*.319,.064,-.136,.021,.023,.133,.009,'#be9254');
+      for (const z of [-.191,-.081]) g.box(side*.319,.044,z,.018,.05,.018,'#be9254');
+    }
+    g.cylinder(0, .064, .012, .20, .03, '#ebdcbc', 28);
+    for (let i = 0; i < 12; i++) {
+      const a = i*Math.PI/6;
+      const x = Math.cos(a)*.156, z = .012 + Math.sin(a)*.143;
+      g.orb(x, .105, z, .043, .042, .043, ['#c94750','#edab45','#95b94d'][i%3]);
+    }
+    for (let i=0; i<15; i++) {
+      const r = .08 - i*.005;
+      g.orb(r*Math.sin(i*2.4), .113+i*.005, .012 + r*Math.cos(i*2.4), .03,.03,.03,'#713453');
     }
   });
+  const showCases = caseDisplay(B, scene, group);
+  // Lightweight table props are created only on first use in this scene.
+  const partyProps = {};
+  function partyProp(type) {
+    if (type === 'table') return group('party-tray', g => {
+      g.cylinder(0, -0.024, 0, 0.31, 0.04, '#b98b54', 36);
+      g.cylinder(0, -0.004, 0, 0.295, 0.008, '#205148', 36);
+      g.cylinder(0, -0.6, 0, 0.036, 1.12, '#856441', 16);
+    });
+    if (type === 'bottle') {
+      const bottle = group('spin-bottle', (g) => {
+        g.cylinder(0, 0, 0, 0.063, 0.24, '#25836d', 20);
+        g.cylinder(0, 0.16, 0, 0.032, 0.13, '#25836d', 18);
+        g.cylinder(0, 0.23, 0, 0.036, 0.025, '#ffd88b', 18);
+        g.cylinder(0, 0, 0, 0.065, 0.1, '#f9dfad', 20);
+      });
+      bottle.rotation.x = Math.PI / 2;
+      return bottle;
+    }
+    if (type === 'crown')
+      return group('king-crown', (g) => {
+        g.cylinder(0, 0, 0, 0.14, 0.05, '#edac45', 18);
+        for (let i = 0; i < 8; i++) {
+          const x = 0.115 * Math.cos((i * Math.PI) / 4),
+            z = 0.115 * Math.sin((i * Math.PI) / 4);
+          g.box(x, 0.055, z, 0.04, 0.095, 0.04, '#ffce63');
+          g.box(x, 0.11, z, 0.026, 0.026, 0.026, '#db425d');
+        }
+      });
+    return group(type, (g) => {
+      const color = type === 'closed' ? '#e9ae63' : '#f9d491';
+      g.roundedBox(0, 0, 0, 0.145, 0.137, 0.085, 0.025, color);
+      for (let i = 0; i < 4; i++) {
+        const h = type === 'closed' ? 0.052 : 0.115 - 0.012 * Math.abs(i - 1);
+        g.roundedBox((i - 1.5) * 0.035, 0.057 + h / 2, 0, 0.032, h, 0.041, 0.011, color);
+      }
+      g.roundedBox(0.081, 0, 0, 0.04, 0.092, 0.056, 0.016, color);
+    });
+  }
+  function updatePartyProp(prop) {
+    for (const node of Object.values(partyProps)) node.setEnabled(false);
+    if (!prop) return;
+    const hands = prop.type === 'hands';
+    if (hands && !prop.revealed) return;
+    for (const side of hands ? [-1, 1] : [0]) {
+      const type = hands
+        ? prop.value === 10 || (prop.value === 5 && side === 1)
+          ? 'open'
+          : 'closed'
+        : prop.type;
+      const key = type + side;
+      const node = (partyProps[key] ??= partyProp(type));
+      node.setEnabled(true);
+      node.position.set(...prop.position);
+      node.rotation.y = prop.angle;
+      if (hands) {
+        node.position.x += side * 0.16 * Math.cos(prop.angle);
+        node.position.z -= side * 0.16 * Math.sin(prop.angle);
+        node.scaling.x = -side;
+      }
+    }
+  }
+
+  let glasses;
+  function createGlass(id) {
+    const root = new B.TransformNode(id, scene);
+    function lathe(name, profile, color, alpha = 1) {
+      const shape = profile.map(([radius, height]) => new B.Vector3(radius, height, 0));
+      const mesh = B.MeshBuilder.CreateLathe(name, { shape, tessellation:32, sideOrientation:B.Mesh.DOUBLESIDE }, scene);
+      const finish = new B.StandardMaterial(name, scene);
+      const tint = B.Color3.FromHexString(color);
+      finish.diffuseColor = tint.scale(.18);
+      finish.emissiveColor = tint.scale(.45);
+      finish.specularColor = new B.Color3(.08, .075, .07);
+      finish.specularPower = 84;
+      finish.alpha = alpha;
+      mesh.material = finish;
+      mesh.parent = root;
+      mesh.isPickable = false;
+    }
+    lathe('goblet-stem', [[0,-.065],[.041,-.065],[.041,-.061],[.012,-.054],[.006,-.046],
+      [.006,.038],[.015,.049],[0,.05]], '#fce5ad');
+    lathe('goblet-bowl', [[0,.041],[.023,.046],[.04,.059],[.05,.081],[.051,.1],[.043,.146]], '#ffe8cd', .18);
+    lathe('goblet-rim', [[.043,.144],[.044,.147],[.041,.148],[.041,.145]], '#ffdf96');
+    lathe('goblet-wine', [[0,.045],[.022,.05],[.037,.062],[.047,.082],[.048,.102],[0,.102]], '#922039');
+    return root;
+  }
+
   const cup = group('dice-cup', (g) => {
     g.cylinder(0, 0.09, 0, 0.09, 0.18, '#70434e', 12);
     g.cylinder(0, 0.015, 0, 0.1, 0.025, '#c2a170', 12);
@@ -288,7 +219,7 @@ export function createProps(renderer, layout = defaultLayout) {
   }
   const key = new B.PointLight('taxi-key', new B.Vector3(0, 0.2, 20.4), scene);
   key.diffuse = B.Color3.FromHexString('#ffddae');
-  key.intensity = 46;
+  key.intensity = 9;
   key.range = 9;
   const stageLight = new B.SpotLight(
     'stage-spot',
@@ -299,23 +230,44 @@ export function createProps(renderer, layout = defaultLayout) {
     scene
   );
   stageLight.range = 8;
-  return (frame) => {
-    stairHall.setEnabled(!frame.hall && (!!frame.taxi || frame.journey === 'arrival' || frame.door > 0));
+  return (frame, resolvedLayout = layout) => {
+    if (resolvedLayout !== layout) {
+      // A hall import may fail after the taxi is already on screen.
+      layout = resolvedLayout;
+      const [x,y,z] = layout.consoleScreen;
+      terminal.position.set(x,y,z+.053);
+      stageLight.position.set(layout.stage[0]-.8, layout.stage[1]+3.65, layout.stage[2]+1.45);
+    }
+    const outside = !frame.hall && (!!frame.taxi || frame.journey === 'arrival');
+    const showStairs = outside || (!frame.hall && frame.door > 0);
+    if (showStairs && !stairHall) stairHall = group('stair-hall', stairEnclosure);
+    stairHall?.setEnabled(showStairs);
+    if (outside && !arrivalDecor) arrivalDecor = createArrivalDecor(renderer, group);
+    arrivalDecor?.(outside, frame);
     if (hallFurniture) hallFurniture.setEnabled(frame.hall);
     terminal.setEnabled(layout.hall ? frame.hall : frame.journey === 'seated' || frame.journey === 'arrival');
     if (terminal.isEnabled()) drawSongMenu(frame.songSelection);
     display.setEnabled(!frame.hall && frame.journey === 'seated');
     if (display.isEnabled()) drawScreen(frame.dance);
-    street.setEnabled(!frame.hall && (!!frame.taxi || frame.journey === 'arrival'));
-    taxi.setEnabled(!!frame.taxi);
-    key.setEnabled(!!frame.taxi);
-    if (frame.taxi) {
-      taxi.position.set(frame.taxi.x, -3.2, 18.8);
-      key.position.x = frame.taxi.x + 1.8;
-      carDoor.rotation.y = frame.taxi.door * 1.04;
-    }
+    const cab = frame.taxi ?? frame.parkedTaxi;
+    if (cab && !street) street = createNightStreet(renderer, group);
+    street?.(cab);
+    key.setEnabled(!!cab);
+    if (cab) key.position.x = cab.x + 1.8;
+    const attendant = renderer.people.get('waiter');
+    if (attendant?.offstage) prepareUniform(B, attendant, group);
+    showCases(frame.beerCases);
     tray.setEnabled(!!frame.tray);
-    if (frame.tray) tray.position.set(...frame.tray);
+    if (frame.tray) {
+      tray.position.set(...frame.tray);
+      tray.rotation.y = -(frame.trayAngle ?? 0);
+    }
+    updatePartyProp(frame.partyProp);
+    const table = frame.partyTable && (partyProps.table ??= partyProp('table'));
+    if (table) {
+      table.position.set(...frame.partyTable);
+      table.setEnabled(true);
+    }
     cup.setEnabled(!!frame.cup);
     if (frame.cup) {
       cup.position.set(...frame.cup);
@@ -328,6 +280,7 @@ export function createProps(renderer, layout = defaultLayout) {
         if (item.diceGrip) {
           cup.position.copyFrom(item.diceGrip.computeWorldMatrix(true).getTranslation());
           cup.scaling.setAll(.72);
+          if (table) table.setEnabled(false);
         }
       }
     }
@@ -338,9 +291,17 @@ export function createProps(renderer, layout = defaultLayout) {
     }
     for (const person of frame.people) {
       const item = renderer.people.get(person.id);
-      if (!item || (item.entries && !item.rig)) continue;
+      if (!item) continue;
+      if (person.id === 'waiter') {
+        poseWaiter(B, item, person, frame, group);
+        continue;
+      }
+      if (item.entries && !item.rig) {
+        if (person.chatSide || item.chatting) poseConversation(B, item, person, frame.time);
+        continue;
+      }
       const parts = item.standin.parts;
-      if (['suit', 'casual', 'street', 'waiter'].includes(person.asset) && !item.dressed) {
+      if (!item.model && item.standin.root.isEnabled() && !item.dressed && ['suit', 'casual', 'street'].includes(person.asset)) {
         const outfit = person.asset;
         const details = group(person.id + '-clothes', (g) => {
           const fabric = person.color,
@@ -348,7 +309,7 @@ export function createProps(renderer, layout = defaultLayout) {
           g.roundedBox(0, 0.015, 0, 0.44, 0.48, 0.27, 0.08, fabric);
           g.box(0, 0.07, 0.147, 0.14, 0.34, 0.025, shirt);
           g.box(-0.16, -0.12, 0.151, 0.08, 0.028, 0.012, shirt);
-          if (outfit === 'suit' || outfit === 'waiter') {
+          if (outfit === 'suit') {
             g.box(0, 0.1, 0.175, 0.038, 0.24, 0.018, '#59444f');
             for (const dir of [-1, 1]) g.box(dir * 0.08, 0.14, 0.158, 0.065, 0.24, 0.02, fabric, dir * 0.15);
           } else {
@@ -362,6 +323,9 @@ export function createProps(renderer, layout = defaultLayout) {
           const leg = parts['leg' + dir],
             shin = parts['shin' + dir];
           for (const mesh of leg.getChildMeshes(true)) mesh.material = material(trousers);
+          for (const mesh of shin.getChildMeshes(true)) {
+            if (mesh.name === person.id + '-shin') mesh.material = material(trousers);
+          }
           const upper = group(person.id + '-trouser-' + dir, (g) =>
             g.roundedBox(0, -0.18, 0, 0.175, 0.39, 0.19, 0.06, trousers)
           );
@@ -401,10 +365,6 @@ export function createProps(renderer, layout = defaultLayout) {
         parts.arm1.rotation.z = 0;
       }
 
-      if (person.carrying) {
-        parts['arm-1'].rotation.x = -1.0;
-        parts.arm1.rotation.x = -1.0;
-      }
       if (person.selectingSong) {
         const tap = Math.sin(frame.time * 3.9);
         parts.arm1.rotation.x = -1.38 - 0.12 * tap;
@@ -418,10 +378,50 @@ export function createProps(renderer, layout = defaultLayout) {
         item.rig?.rotate('Bip01 R Forearm', [1, 0, 0], -0.9 + roll);
         item.rig?.rotate('Bip01 Head', [1, 0, 0], 0.18);
       }
-      if (!person.choreo) continue;
+      // Production Rocketbox guests dance inside the pose mixer so the
+      // transition and floor constraint see the final ankles exactly once.
+      if (!person.choreo || item.rig?.nodes.has('Bip01 L Foot')) continue;
       applyChoreography(item, person);
     }
+    const beibei = renderer.people.get('beibei');
+    if (beibei?.model) poseDress(B, beibei, frame.people.find(p => p.id === 'beibei'),renderer.people);
+    if (frame.dance) poseDuet(B,renderer.people,frame.people);
+    if (frame.toastView) glasses ??= [createGlass('toast-glass'), createGlass('toast-guest-glass')];
+    if (glasses) {
+      const visible = frame.toastView && poseToast(B, renderer.people, frame.people, glasses);
+      for (const glass of glasses) glass.setEnabled(!!visible);
+      if (visible) return frame.clinkId;
+    }
   };
+}
+
+// The sit clips animate Head every frame. Layer gaze and a small nod onto the
+// sampled rotation while keeping the seated hips and legs on their original clip.
+function poseConversation(B, item, person, time) {
+  if (!item.chatMouths) {
+    item.chatHead = item.model.getDescendants().find(n => n.name === person.id + ':Head');
+    const managers = new Set(item.model.getChildMeshes().map(mesh => mesh.morphTargetManager));
+    item.chatMouths = [];
+    for (const manager of managers) {
+      for (let i = 0; i < (manager?.numTargets ?? 0); i++) {
+        const target = manager.getTarget(i);
+        if (['Mouth','AA_VI_10_aa'].includes(target.name)) item.chatMouths.push(target);
+      }
+    }
+  }
+  const gaze=item.motion?.gaze ?? (person.chatSide || 0);
+  item.chatting = Math.abs(gaze)>.001;
+  for (const target of item.chatMouths)
+    target.influence = person.chatSide && person.active ? .05 + .21 * Math.abs(Math.sin(time * 11)) : 0;
+  const head = item.chatHead;
+  if (!item.chatting || !head?.rotationQuaternion) return;
+  const inverse = B.Matrix.Invert(head.computeWorldMatrix(true));
+  const axis = vector => B.Vector3.TransformNormal(vector, inverse).normalize();
+  const lateral = new B.Vector3(Math.cos(person.angle), 0, Math.sin(person.angle));
+  const nod = (person.active ? .046 : .025) * Math.sin(time * 4.6) - .045;
+  head.rotationQuaternion = head.rotationQuaternion
+    .multiply(B.Quaternion.RotationAxis(axis(B.Vector3.Up()), gaze * .48))
+    .multiply(B.Quaternion.RotationAxis(axis(lateral), Math.abs(gaze)*nod));
 }
 
 export function applyChoreography(item, person) {

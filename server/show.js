@@ -1,31 +1,34 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { energeticTracks, backgroundArtists } from '../src/background-catalog.js';
-import { announcementClip, hostessLines, tracks } from '../src/lounge-program.js';
+import { announcementClip, hostessLines, introductions, performances } from '../src/lounge-program.js';
 
 const TO_KIOSK_MS = 2800;
 const SELECT_MS = 650;
 const AUDIO_WAIT_MS = 30000;
 const TO_STAGE_MS = 1800;
-const EXIT_MS = 1200;
+const exitDuration = partnerId => partnerId ? 9000 : 1200;
 
-export function startShow(now, cast) {
+export function startShow(now, cast, partnerId) {
   let cursor = now;
   const available = [...energeticTracks];
-  const segments = tracks.filter(track => cast.has(track.companionId)).map(({ companionId, durationMs, clipId }) => {
+  const segments = performances.filter(track => cast.has(track.companionId)).map(track => {
+    const {companionId,clipId}=track;
+    const durationMs = partnerId ? track.durationMs : track.soloDurationMs ?? track.durationMs;
     const [song] = available.splice(randomInt(available.length), 1);
     const startsAt = cursor,
-      kioskAt = startsAt + TO_KIOSK_MS,
+      kioskAt = startsAt + (partnerId ? 10000 : TO_KIOSK_MS),
       danceAt = kioskAt + AUDIO_WAIT_MS + TO_STAGE_MS;
-    cursor = danceAt + durationMs + EXIT_MS;
+    cursor = danceAt + durationMs + exitDuration(partnerId);
     return {
       companionId, clipId, durationMs, startsAt, kioskAt, walkAt: null, skipped: false, danceAt, endsAt: cursor,
       trackId: song.id, title: song.title, artist: backgroundArtists[song.album],
       bpm: song.bpm, audioOffsetMs: song.danceOffsetMs,
       audioAsset: '/assets/music/background/' + song.id + '.mp3',
-      announcement: hostessLines[announcementClip(companionId, song.id)]
+      announcement: hostessLines[announcementClip(companionId, song.id)] ??
+        introductions[companionId].name+'带来《'+song.title+'》。'
     };
   });
-  return segments.length ? { id: randomUUID(), startsAt: now, endsAt: cursor, segments } : null;
+  return segments.length ? { id: randomUUID(), startsAt: now, endsAt: cursor, segments, ...(partnerId && {partnerId}) } : null;
 }
 
 // Older persisted shows have no walkAt field and keep their fixed schedule.
@@ -80,7 +83,7 @@ export function confirmShowAudio(show, { showId, trackId }, now) {
     return false;
   segment.walkAt = Math.max(now, segment.kioskAt + SELECT_MS);
   segment.danceAt = segment.walkAt + TO_STAGE_MS;
-  setSegmentEnd(show, index, segment.danceAt + segment.durationMs + EXIT_MS);
+  setSegmentEnd(show, index, segment.danceAt + segment.durationMs + exitDuration(show.partnerId));
   return true;
 }
 
@@ -91,6 +94,6 @@ export function expireShowWaits(show, now) {
     if (now < deadline) break;
     segment.skipped = true;
     segment.returnAt = deadline;
-    setSegmentEnd(show, index, deadline + EXIT_MS);
+    setSegmentEnd(show, index, deadline + exitDuration(show.partnerId));
   }
 }

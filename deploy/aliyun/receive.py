@@ -56,6 +56,13 @@ def running_app():
     return container, version
 
 
+def check_space(directory, additional=0):
+    # SQLite runs as an unprivileged user and cannot use root's reserved blocks.
+    disk = os.statvfs(str(directory))
+    if disk.f_bavail * disk.f_frsize < additional + 512 * 1024 ** 2:
+        raise RuntimeError('发布空间不足，需为运行服务至少保留 512 MiB')
+
+
 def receive(work, digest):
     package = work / 'upload.tar.gz'
     checksum = hashlib.sha256()
@@ -63,6 +70,7 @@ def receive(work, digest):
         for block in iter(lambda: sys.stdin.buffer.read(1024 * 1024), b''):
             if out.tell() + len(block) > ARCHIVE_LIMIT:
                 raise ValueError('部署包超过大小限制')
+            check_space(work, len(block))
             checksum.update(block)
             out.write(block)
     if checksum.hexdigest() != digest:
@@ -82,10 +90,12 @@ def receive(work, digest):
                 raise ValueError('解包超过大小限制')
             if path.parts[1:2] != ('app',) and path.parts[1:] != ('CHANGELOG.md',):
                 continue
+            check_space(work, item.size)
             dest = work / path
             dest.parent.mkdir(parents=True, exist_ok=True)
             with dest.open('xb') as out:
                 shutil.copyfileobj(archive.extractfile(item), out)
+    package.unlink()
     return work / 'ktv-demo'
 
 
@@ -143,6 +153,9 @@ def deploy(bundle, digest):
         raise ValueError('只能发布更高的版本')
     if (app / 'Dockerfile').read_bytes() != (LIVE / 'app/Dockerfile').read_bytes():
         raise ValueError('Dockerfile 变更需由管理员审核')
+    # Allow for the Docker build context and new image layers on this host.
+    app_bytes = sum(path.stat().st_size for path in app.rglob('*') if path.is_file())
+    check_space(LIVE, 3 * app_bytes)
     subprocess.check_call(['docker', 'build', '--label', 'ktv.archive=' + digest, '-t', candidate, str(app)])
     test = output('docker', 'run', '-d', '-e', 'KTV_DATABASE=:memory:', candidate)
     try:
@@ -151,7 +164,9 @@ def deploy(bundle, digest):
         subprocess.check_call(['docker', 'rm', '-f', test])
     BACKUPS.mkdir(mode=0o700, exist_ok=True)
     previous = Path(tempfile.mkdtemp(prefix='before-' + version + '-', dir=str(BACKUPS)))
+    check_space(LIVE)
     snapshot(old_container, previous)
+    check_space(LIVE)
     (previous / 'image').write_text(old_image + '\n')
     subprocess.check_call(['docker', 'tag', old_image, IMAGE + ':before-' + version])
     (LIVE / 'app').rename(previous / 'app')

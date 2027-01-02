@@ -1,6 +1,11 @@
+import { createGuestNames } from './guest-names.js';
+import { hostessCommand } from './hostess-agent.js';
+import { companionCommand } from './companion-actions.js';
+import { randomUUID } from 'node:crypto';
+import { sofaWindow, hostessPolicy } from '../src/sofa.js';
 import { recordVoice } from './metrics.js';
 import { createRoomScheduler } from './room-scheduler.js';
-import { applyRoomCommand } from './experience.js';
+import { applyRoomCommand, syncPresence } from './experience.js';
 import { iceConfiguration } from './ice.js';
 import { fail, openDatabase, transaction } from './db.js';
 import { avatars, currentGuest, digest, me, register } from './session.js';
@@ -27,13 +32,44 @@ async function readBody(req) {
 export function createRoomService({
   databasePath,
   secureCookies = true,
-  onRoomChanged = () => {},
+  livekit = false,
+  sofaAvailable = () => false,
+  onRoomChanged: publish = () => {},
   origin,
   graceMs = 90_000,
   emptyRoomMs = 600_000,
   now = Date.now
 } = {}) {
   const db = openDatabase(databasePath ?? ':memory:');
+  const names = createGuestNames();
+  const hostessNotes = new Map();
+  function hostessMemory(req,roomId,value) {
+    const guestId = authenticate(req);
+    const member = requireMember(db,guestId,roomId,now());
+    const key = roomId+'/'+guestId;
+    if (value === null) {
+      hostessNotes.delete(key);
+      applyRoomCommand(db,guestId,roomId,{id:randomUUID(),type:'hostess.dismiss'},now(),onRoomChanged);
+    } else if (hostessPolicy.roomMemory && value) {
+      hostessNotes.set(key,{member:member.id,value:{...value}});
+    }
+    const note = hostessNotes.get(key);
+    return note?.member === member.id ? {...note.value} : {};
+  }
+  function onRoomChanged(roomId,departed) {
+    if (departed) {
+      names.leave(roomId,departed);
+      hostessNotes.delete(roomId+'/'+departed);
+    }
+    if (departed) publish(roomId,departed);
+    else publish(roomId);
+  }
+  function nickname(req,roomId,value) {
+    const guestId = authenticate(req);
+    const member = requireMember(db,guestId,roomId,now());
+    if (value === undefined) return names.own(roomId,member.id);
+    return names.set(roomId,member.id,guestId,value);
+  }
   let closed = false;
   const scheduler = createRoomScheduler(db, { now, graceMs, emptyRoomMs, onRoomChanged });
   function refreshGuestRoom(guestId) {
@@ -55,6 +91,7 @@ export function createRoomService({
               'UPDATE members SET offline_deadline=? WHERE room_id=? AND guest_id=? AND offline_deadline IS NULL'
             )
             .run(now() + graceMs, roomId, guestId);
+      if (update.changes) syncPresence(db,roomId,now());
       if (update.changes) db.prepare('UPDATE rooms SET revision=revision+1 WHERE id=?').run(roomId);
       return update.changes;
     });
@@ -76,11 +113,67 @@ export function createRoomService({
     if (before.roomId) onRoomChanged(before.roomId);
     return me(db, guestId);
   }
+  // A short reservation belongs to the live call. Only a committed room action
+  // survives a disconnect/restart. The room service has a single writer.
+  const reservations = new Map();
+  function reserveAction(req, roomId, round, speaker, name, args) {
+    const guestId = authenticate(req);
+    scheduler.refresh(roomId);
+    const view = snapshot(db, guestId, roomId, now());
+    function resolve(snapshot) {
+      if (snapshot.self.memberId !== view.self.memberId) return;
+      if (snapshot.showQueued) return danceConflict('stage_busy');
+      if (speaker === 'hostess') return hostessCommand(snapshot,round,name,args);
+      const seat = sofaWindow(snapshot, snapshot.serverTime);
+      if (seat?.phase !== 'chat') {
+        if (snapshot.show) return danceConflict('stage_busy');
+        if (snapshot.toast) return danceConflict(snapshot.toast.turns[0]?.activity ? 'visit_busy' : 'toast_busy');
+        if (seat?.phase === 'exit') return danceConflict('leaving');
+        if (snapshot.presentation || !snapshot.sofa || seat?.phase==='watch') return danceConflict('waiting_seats');
+        return danceConflict('room_busy');
+      }
+      if (seat.id !== round || seat.speaker !== speaker) return;
+      if (args.guest !== undefined) {
+        const guest = names.resolve(snapshot,args.guest);
+        if (!guest.id) return {result:{status:'clarify',reason:guest.reason}};
+        return companionCommand(snapshot,name,args,guest.id);
+      }
+      return companionCommand(snapshot,name,args);
+    }
+    function danceConflict(status) {
+      if (name==='dance_solo' && speaker===view.self.companionId) return {result:{
+        status, retry:'仅本次未安排。客人再次明确要求跳舞时，必须重新调用 dance_solo 查询，不可沿用本次结果。'
+      }};
+    }
+    if (reservations.has(roomId)) return danceConflict('room_busy');
+    const command = resolve(view);
+    if (!command || command.result) return command;
+    const id = randomUUID();
+    function cancel() {
+      if (reservations.get(roomId) === id) reservations.delete(roomId);
+    }
+    reservations.set(roomId, id);
+    return {
+      cancel,
+      execute() {
+        try {
+          if (reservations.get(roomId) !== id || authenticate(req) !== guestId) fail(409, 'ROOM_BUSY');
+          scheduler.refresh(roomId);
+          const current = resolve(snapshot(db,guestId,roomId,now()));
+          if (reservations.get(roomId) !== id || JSON.stringify(current) !== JSON.stringify(command))
+            fail(409,'ROOM_BUSY');
+          applyRoomCommand(db, guestId, roomId, {id,...command}, now(), onRoomChanged);
+        } finally { cancel(); }
+      }
+    };
+  }
   function command(req, roomId, cmd) {
     const guestId = authenticate(req);
     requireMember(db, guestId, roomId);
     scheduler.refresh(roomId);
-    applyRoomCommand(db, guestId, roomId, cmd, now(), onRoomChanged);
+    if (String(cmd?.type).startsWith('hostess.') ||
+        ['show.solo','show.duet','show.rotation','companion.visit'].includes(cmd?.type)) fail(400, 'UNKNOWN_COMMAND');
+    applyRoomCommand(db, guestId, roomId, cmd, now(), onRoomChanged, reservations.has(roomId));
     return snapshot(db, guestId, roomId, now());
   }
   async function route(req, res, path) {
@@ -93,6 +186,7 @@ export function createRoomService({
       )
         fail(403, 'INVALID_ORIGIN');
     }
+    if (method === 'GET' && path === '/api/entry-options') return {sofaVoice:Boolean(sofaAvailable())};
     if (method === 'POST' && path === '/api/sessions') {
       const { email } = await readBody(req);
       const existing = currentGuest(db, req);
@@ -127,6 +221,7 @@ export function createRoomService({
     }
     const room = path.match(/^\/api\/rooms\/([\w-]+)(?:\/(invite|leave|command|ice|voice-metrics))?$/);
     if (room) {
+      if (livekit && ['ice','voice-metrics'].includes(room[2])) fail(404, 'NOT_FOUND');
       if (method === 'POST' && room[2] === 'command') return command(req, room[1], await readBody(req));
       if (method === 'POST' && room[2] === 'voice-metrics') {
         const { peerId, attemptId, status, route } = await readBody(req);
@@ -146,7 +241,7 @@ export function createRoomService({
     fail(404, 'NOT_FOUND');
   }
   return {
-    command,
+    command, reserveAction, nickname, hostessMemory,
     refreshRoom: scheduler.refresh,
     async handle(req, res) {
       const path = req.url.split('?')[0];
@@ -178,6 +273,8 @@ export function createRoomService({
     close() {
       if (closed) return;
       closed = true;
+      names.clear();
+      hostessNotes.clear();
       scheduler.close();
       db.close();
     }

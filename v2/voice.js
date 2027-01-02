@@ -1,34 +1,19 @@
+import { microphoneStartFailure, mountSoundCheck } from './sound-check.js';
 import { VoiceSession } from '../src/voice.js';
-import { api } from '../src/room-client.js';
+import { createVoiceTransport } from './voice-transport.js';
 
-async function selectedRoute(pc) {
-  try {
-    const stats = await pc.getStats();
-    const reports = [...stats.values()];
-    const transport = reports.find((row) => row.type === 'transport' && row.selectedCandidatePairId);
-    const pair =
-      stats.get(transport?.selectedCandidatePairId) ||
-      reports.find((row) => row.type === 'candidate-pair' && row.nominated && row.state === 'succeeded');
-    const types = [
-      stats.get(pair?.localCandidateId)?.candidateType,
-      stats.get(pair?.remoteCandidateId)?.candidateType
-    ];
-    if (types.includes('relay')) return 'relay';
-    if (types.every(Boolean)) return 'direct';
-  } catch {
-    /* Some browsers limit access to ICE statistics. */
-  }
-  return null;
-}
-
-export function mountVoice(container, roomId, memberId) {
+export function mountVoice(container, roomId, memberId, {onSpeaking, onVolumeLimited} = {}) {
   const controls = document.createElement('section');
   controls.className = 'voice-controls';
   const heading = document.createElement('h3');
   heading.textContent = '真人语音';
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
-  controls.append(heading, status);
+  const playback = document.createElement('p');
+  playback.className = 'playback-warning';
+  playback.setAttribute('role', 'alert');
+  playback.hidden = true;
+  controls.append(heading, status, playback);
   container.append(controls);
 
   function button(label, action) {
@@ -40,100 +25,105 @@ export function mountVoice(container, roomId, memberId) {
     return node;
   }
 
-  let micWarning = '';
+  let micWarning = '', router, duck=1, connectionStatus='';
+  let visible=false;
+  const speakers=new Set();
   const media = new VoiceSession({
-    onStatus: ({ text }) => {
-      status.textContent = micWarning ? micWarning + ' · ' + text : text;
+    onSpeaking(id,active) {
+      if (active) speakers.add(id); else speakers.delete(id);
+      if (visible) onSpeaking?.(id,active);
+    },
+    onVolumeLimited() {
+      limitation.textContent = '请用系统音量，设为 0% 可静音。';
+      onVolumeLimited?.();
+    },
+    onPlayback: blocked => {
+      playback.hidden = recover.hidden = !blocked;
+      playback.textContent = blocked ? blocked + ' 路语音播放受阻' : '';
+    },
+    onStatus: ({ text, connected }) => {
+      if (connectionStatus) return;
+      if (transport.provider && media.listening && !connected)
+        text=media.active ? '包间开麦' : '已关麦 · 只听';
+      status.textContent = router && micWarning ? micWarning : micWarning ? micWarning + ' · ' + text : text;
     }
   });
-  let transport,
-    session,
-    disposed = false,
-    wanted = false,
-    openingMic = false;
-  let generation = 0,
-    micGeneration = 0;
-  let retryTimer,
-    retryCount = 0;
-  const listen = button('收听', () => {
-    wanted = true;
-    retryCount = 0;
-    void join();
+  let reserved = false, disposed = false, openingMic = false, micGeneration = 0;
+  const transport = createVoiceTransport(media, {
+    roomId, memberId,
+    notify(text,stage) {
+      connectionStatus=stage ? text : '';
+      status.textContent = text;
+      if (stage) router?.progress(text,stage);
+    },
+    listening: (session) => {
+      connectionStatus='';
+      listen.textContent = '重新连接语音';
+      if (session) router?.connected(session);
+    },
+    interrupted: () => router?.lost(),
+    resetInput() {
+      router?.lost();
+      releaseMic();
+      listen.textContent = '收听';
+    }
   });
+  if (transport.provider) {
+    heading.textContent = '真人语音 · ' + transport.provider;
+    const notice = document.createElement('p');
+    notice.textContent = '语音经服务器转发，开麦后同房成员可听。';
+    controls.insertBefore(notice,status);
+  }
+  const listen = button('收听', () => transport.listen());
   const mic = button('开麦', toggleMic);
-  button('恢复声音', () => media.resume());
+  const recover = button('恢复声音', () => transport.resume());
+  recover.className = 'recover-voice';
+  recover.hidden = true;
   const label = document.createElement('label');
   const volume = document.createElement('input');
+  volume.setAttribute('aria-label', '真人音量');
   volume.type = 'range';
   volume.min = 0;
   volume.max = 100;
   volume.value = media.volume * 100;
-  volume.oninput = () => media.setVolume(Number(volume.value) / 100);
+  volume.oninput = () => media.setVolume(duck * Number(volume.value) / 100);
   label.append('真人音量', volume);
-  controls.append(label);
-  status.textContent = '语音未开启';
-
-  function reset() {
-    clearTimeout(retryTimer);
-    retryTimer = undefined;
-    ++generation;
-    session = null;
-    media.listening = false;
-    for (const id of media.peers.keys()) media.closePeer(id);
-  }
-
-  async function join() {
-    if (session) transport?.({ type: 'voice.leave', fromSession: session });
-    reset();
-    if (disposed || !wanted) return;
-    if (!isSecureContext || !media.PeerConnection) {
-      status.textContent = '语音需要 HTTPS 或 localhost，以及支持 WebRTC 的浏览器';
-      return;
-    }
-    if (!transport) {
-      status.textContent = '等待包厢连接';
-      return;
-    }
-    const current = generation;
-    try {
-      const config = await api('/rooms/' + encodeURIComponent(roomId) + '/ice');
-      if (generation !== current) return;
-      media.iceServers = config.iceServers;
-      media.rtcOptions = { iceTransportPolicy: config.iceTransportPolicy || 'all' };
-      session = crypto.randomUUID();
-      transport({ type: 'voice.join', session });
-      media.listening = true;
-      listen.textContent = '重新连接语音';
-      media.report();
-    } catch {
-      if (current === generation) status.textContent = '语音配置获取失败，请重新收听';
-    }
-  }
+  const limitation = document.createElement('p');
+  controls.append(label, limitation);
+  const check = mountSoundCheck(controls);
+  const stopHiddenTest = () => {
+    if (document.hidden || !container.open) check.stop();
+  };
+  container.addEventListener?.('toggle', stopHiddenTest);
+  document.addEventListener?.('visibilitychange', stopHiddenTest);
 
   function releaseMic() {
     ++micGeneration;
-    media.stream?.getTracks().forEach((track) => track.stop());
+    check.setStream(null);
+    media.stream?.getTracks().forEach(track => {
+      track.onended = null;
+      track.stop();
+    });
     media.stream = null;
     media.active = false;
-    for (const { sender } of media.peers.values()) void sender?.replaceTrack(null).catch(() => {});
-    mic.textContent = '开麦';
+    void transport.setTrack(null).catch(() => {});
+    mic.textContent = reserved ? '佳丽语音中' : '开麦';
   }
 
   async function toggleMic() {
-    if (openingMic || disposed) return;
+    if (reserved || openingMic || disposed) return;
     if (media.stream) {
       releaseMic();
       media.report();
       return;
     }
-    if (!wanted) {
-      wanted = true;
-      void join();
-    }
+    if (transport.enable() === false) return;
+    check.stop();
     const request = ++micGeneration;
     micWarning = '';
     openingMic = true;
     mic.disabled = true;
+    check.setOpening(true);
     status.textContent = '等待麦克风授权';
     let stream;
     try {
@@ -141,169 +131,102 @@ export function mountVoice(container, roomId, memberId) {
         audio: { echoCancellation: true, noiseSuppression: true },
         video: false
       });
-      if (disposed || !wanted || request !== micGeneration) {
+      if (disposed || request !== micGeneration) {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
+      const track = stream.getAudioTracks()[0];
+      if (!track || track.readyState === 'ended') {
+        stream.getTracks().forEach(item => item.stop());
+        throw Error('No active microphone');
+      }
+      track.onended = () => {
+        if (media.stream !== stream || disposed) return;
+        releaseMic();
+        micWarning = '麦克风已断开，请检查设备后重新开麦';
+        media.report();
+      };
       media.stream = stream;
+      check.setStream(stream);
       media.active = true;
-      for (const { sender } of media.peers.values()) await sender?.replaceTrack(stream.getAudioTracks()[0]);
+      await transport.setTrack(track);
       if (request !== micGeneration) return;
       mic.textContent = '静音';
       media.report();
     } catch (err) {
       if (request !== micGeneration) return;
       releaseMic();
-      micWarning = err.name === 'NotAllowedError' ? '麦克风权限被拒绝' : '麦克风不可用';
+      transport.captureFailed?.();
+      if (err.name === 'NotReadableError') micWarning = microphoneStartFailure;
+      else micWarning = err.name === 'NotAllowedError' ? '麦克风权限被拒绝' : '麦克风不可用';
       status.textContent = micWarning + '，仍可仅收听';
     } finally {
       openingMic = false;
       mic.disabled = false;
-    }
-  }
-
-  function reportAttempt(peer, status) {
-    if (peer.reported.has(status)) return;
-    peer.reported.add(status);
-    // Obtain only the route category. Keep delivery off the media path and
-    // preserve event order even when the first HTTP request is delayed.
-    const route = status === 'connected' ? selectedRoute(peer.pc) : null;
-    peer.reporting = peer.reporting
-      .then(async () => {
-        await api('/rooms/' + encodeURIComponent(roomId) + '/voice-metrics', 'POST', {
-          peerId: peer.memberId,
-          attemptId: peer.attemptId,
-          status,
-          route: await route
-        });
-      })
-      .catch(() => {});
-  }
-
-  function peerStateChanged(peer) {
-    if (disposed || !wanted) return;
-    const interrupted = (pc) =>
-      [pc.connectionState, pc.iceConnectionState].some(
-        (state) => state === 'failed' || state === 'disconnected'
-      );
-    if (!interrupted(peer.pc)) {
-      if (peer.pc.connectionState === 'connected') reportAttempt(peer, 'connected');
-      media.report();
-      return;
-    }
-    const failed = [peer.pc.connectionState, peer.pc.iceConnectionState].includes('failed');
-    if (failed) reportAttempt(peer, 'failed');
-    if (retryCount >= 3) {
-      status.textContent = '语音连接失败，可点击“重新连接语音”再试';
-      return;
-    }
-    status.textContent = '语音连接中断，正在重试…';
-    if (retryTimer !== undefined) return;
-    const current = generation;
-    retryTimer = setTimeout(
-      () => {
-        retryTimer = undefined;
-        if (current !== generation || !transport || !wanted || disposed) return;
-        if (![...media.peers.values()].some((item) => interrupted(item.pc))) return;
-        retryCount++;
-        void join();
-      },
-      failed ? 1000 * 2 ** retryCount : 8000
-    );
-  }
-
-  async function signal(message) {
-    if (!session || message.toSession !== session || disposed) return;
-    const { from, fromSession, type } = message;
-    if (type === 'voice.replaced') {
-      wanted = false;
-      reset();
-      releaseMic();
-      listen.textContent = '收听';
-      status.textContent = '语音已切换到另一个页面';
-      return;
-    }
-    if (!from || !fromSession || from === memberId) return;
-    let peer = media.peers.get(from);
-    if (type === 'voice.left') {
-      if (peer?.remoteSession === fromSession) media.closePeer(from);
-      media.report();
-      return;
-    }
-    const current = session;
-    const live = () => session === current && media.peers.get(from) === peer;
-    async function sendDescription(description) {
-      if (!live()) return;
-      await peer.pc.setLocalDescription(description);
-      await media.gather(peer.pc);
-      if (live())
-        transport?.({
-          type: 'voice.signal',
-          fromSession: current,
-          to: from,
-          toSession: fromSession,
-          sdp: peer.pc.localDescription.toJSON()
-        });
-    }
-    try {
-      if (type === 'voice.peer') {
-        if (peer?.remoteSession === fromSession) return;
-        media.closePeer(from);
-        peer = media.makePeer(from, fromSession, memberId > from);
-        Object.assign(peer, {
-          memberId: from,
-          attemptId: crypto.randomUUID(),
-          reported: new Set(),
-          reporting: Promise.resolve()
-        });
-        reportAttempt(peer, 'started');
-        peer.pc.onconnectionstatechange = () => peerStateChanged(peer);
-        peer.pc.oniceconnectionstatechange = () => peerStateChanged(peer);
-        if (memberId < from) await sendDescription(await peer.pc.createOffer());
-      } else if (type === 'voice.signal' && peer?.remoteSession === fromSession) {
-        const { sdp } = message;
-        if (sdp.type === 'offer' && memberId > from && peer.pc.signalingState === 'stable') {
-          await peer.pc.setRemoteDescription(sdp);
-          if (!live()) return;
-          const audio = peer.pc.getTransceivers().find((t) => t.receiver.track.kind === 'audio');
-          if (!audio) return;
-          audio.direction = 'sendrecv';
-          peer.sender = audio.sender;
-          await peer.sender.replaceTrack(media.stream?.getAudioTracks()[0] || null);
-          if (live()) await sendDescription(await peer.pc.createAnswer());
-        } else if (
-          sdp.type === 'answer' &&
-          memberId < from &&
-          peer.pc.signalingState === 'have-local-offer'
-        ) {
-          await peer.pc.setRemoteDescription(sdp);
-        }
-      }
-    } catch {
-      if (live()) status.textContent = '语音协商失败，请重新连接语音';
+      check.setOpening(false);
     }
   }
 
   return {
-    onSignal(message) {
-      void signal(message);
+    sfu:!!transport.provider,
+    manage(controller) {
+      router=controller;
+      mic.onclick=controller.toggle;
+      listen.onclick=controller.listen;
     },
-    onConnection(send) {
-      transport = send;
-      retryCount = 0;
-      if (wanted) void join();
+    listen:()=>transport.listen(),
+    cancelPending:()=>transport.cancelPending?.(),
+    get speaking(){return speakers.size>0;},
+    waiting(value) { check.stop(); check.setOpening(value); },
+    async publish(stream,source) {
+      if (disposed || transport.enable()===false) throw Error('offline');
+      check.stop();
+      check.setOpening(false);
+      check.setStream(source);
+      media.stream=stream;
+      media.active=true;
+      mic.textContent='静音';
+      await transport.setTrack(stream.getAudioTracks()[0]);
+      media.report();
     },
-    update(snapshot) {
-      for (const id of media.peers.keys()) {
-        if (!snapshot.members.some((member) => member.memberId === id)) media.closePeer(id);
-      }
+    routing(label,attenuate) {
+      micWarning=label;
+      duck=attenuate ? .3 : 1;
+      volume.oninput();
+      media.report();
     },
+    release() {
+      check.setOpening(false);
+      releaseMic();
+      media.report();
+    },
+    reserveForChat(value, label = '佳丽语音中', localOnly = false) {
+      if (value && (reserved || disposed || openingMic || media.stream)) return false;
+      reserved = value;
+      check.stop();
+      check.setOpening(value);
+      mic.disabled = value;
+      volume.disabled = value && !localOnly;
+      mic.textContent = value ? label : '开麦';
+      media.setVolume(value && !localOnly ? 0 : Number(volume.value) / 100);
+      return true;
+    },
+    stopSoundCheck: check.stop,
+    setMonitoring(enabled) {
+      if (visible!==enabled) for (const id of speakers) onSpeaking?.(id,enabled);
+      visible=enabled;
+      media.setMonitoring(enabled || (!!router && !document.hidden));
+    },
+    setMemberMix: (id, patch) => media.setMemberMix(id, patch),
+    onSignal: transport.onSignal,
+    onConnection: transport.onConnection,
+    update: transport.update,
     dispose() {
       disposed = true;
-      if (session) transport?.({ type: 'voice.leave', fromSession: session });
-      wanted = false;
-      reset();
+      transport.dispose();
       releaseMic();
+      document.removeEventListener?.('visibilitychange', stopHiddenTest);
+      container.removeEventListener?.('toggle', stopHiddenTest);
       controls.remove();
     }
   };

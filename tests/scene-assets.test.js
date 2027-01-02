@@ -40,3 +40,50 @@ test('同步加载异常也能报告失败而不触发未初始化变量错误',
  const errors=[];const assets=new SceneAssets({load(){throw Error('同步资源错误');},onError:(key,error)=>errors.push(error.message)});
  assert.equal(await assets.get('iris',{}),null);assert.deepEqual(errors,['同步资源错误']);assets.destroy();
 });
+
+test('仅显式重试失败资源，合并并发请求且不替换健康容器', async () => {
+  let calls = 0, finish;
+  const errors = [];
+  const assets = new SceneAssets({
+    load() {
+      if (++calls === 1) throw Error('offline');
+      return new Promise(resolve => { finish = resolve; });
+    },
+    onError: key => errors.push(key)
+  });
+  assert.equal(await assets.get('luna', {}), null);
+  assert.deepEqual(errors, ['luna']);
+  assert.equal(await assets.get('luna', {}), null);
+  assert.equal(calls, 1);
+  const retry = assets.retry('luna', {});
+  assert.equal(assets.retry('luna', {}), retry);
+  const container = { dispose() {} };
+  finish(container);
+  assert.equal(await retry, container);
+  assert.equal(await assets.retry('luna', {}), container);
+  assert.equal(calls, 2);
+  assets.destroy();
+});
+
+test('人物下载只有新字节才能延长超时，离场清理，迟到容器不挂载', async t => {
+  const {loadCharacterContainer} = await import('../src/scene-assets.js');
+  const controller = new AbortController();
+  t.mock.timers.enable({apis:['setTimeout']});
+  let progress, finish, disposed = 0;
+  const start = report => new Promise(resolve => {progress = report; finish = resolve;});
+  const request = loadCharacterContainer(start,controller.signal,1000);
+  t.mock.timers.tick(900);
+  progress({loaded:100});
+  t.mock.timers.tick(900);
+  progress({loaded:100});
+  t.mock.timers.tick(100);
+  await assert.rejects(request,/超时/);
+  finish({dispose(){disposed++;}});
+  await Promise.resolve();
+  const next = loadCharacterContainer(start,controller.signal);
+  controller.abort();
+  await assert.rejects(next,/离场/);
+  finish({dispose(){disposed++;}});
+  await Promise.resolve();
+  assert.equal(disposed,2);
+});

@@ -79,3 +79,79 @@ test('ICE recovery rotates sessions with bounded backoff, manual retry, and clea
     assert.deepEqual(Object.keys(metric).sort(),['attemptId','peerId','route','status']);
   }
 });
+
+test('开麦后设备中断可再开，退房后才返回的授权立即释放', async t => {
+  const nodes = [];
+  const createElement = () => {
+    const node = { append() {}, remove() {}, setAttribute() {} };
+    nodes.push(node);
+    return node;
+  };
+  const track = {stop() { this.stopped = true; }};
+  const live = {getAudioTracks: () => [track], getTracks: () => [track]};
+  let resolve, requests = 0;
+  const globals = {
+    document:{createElement}, isSecureContext:true, RTCPeerConnection:class {},
+    navigator:{mediaDevices:{getUserMedia: async () => ++requests === 1 ? live : new Promise(r => { resolve = r; })}}
+  };
+  for (const [key,value] of Object.entries(globals)) {
+    const old = Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{configurable:true,value});
+    t.after(()=>old ? Object.defineProperty(globalThis,key,old) : delete globalThis[key]);
+  }
+  const ui = mountVoice(createElement(),'room','me');
+  const mic = nodes.find(n => n.textContent === '开麦');
+  await mic.onclick();
+  assert.equal(mic.textContent, '静音');
+  assert.equal(ui.reserveForChat(true),false);
+  assert.ok(nodes.find(n => n.textContent === '测试扬声器').disabled);
+  track.onended();
+  assert.ok(track.stopped);
+  assert.equal(mic.textContent, '开麦');
+  assert.ok(nodes.some(n => n.textContent?.includes('麦克风已断开')));
+  const late = {stop() { this.stopped = true; }};
+  assert.ok(ui.reserveForChat(true));
+  assert.equal(mic.disabled,true);
+  assert.equal(nodes.find(n=>n.textContent==='测试麦克风').disabled,true);
+  assert.ok(ui.reserveForChat(false));
+  assert.equal(mic.disabled,false);
+  const opening = mic.onclick();
+  assert.equal(ui.reserveForChat(true),false);
+  ui.dispose();
+  resolve({getTracks: () => [late]});
+  await opening;
+  assert.ok(late.stopped);
+});
+
+test('开麦无法读取设备时保留只听提示和重试入口，重新开麦可恢复', async t => {
+  const nodes = [];
+  const createElement = () => {
+    const node = {append(){},remove(){},setAttribute(){}};
+    nodes.push(node);
+    return node;
+  };
+  const track = {stop() { this.stopped=true; }};
+  let attempts=0;
+  const globals = {
+    document:{createElement},isSecureContext:true,RTCPeerConnection:class {},
+    navigator:{mediaDevices:{getUserMedia:async () => {
+      if (++attempts===1) throw new DOMException('busy','NotReadableError');
+      return {getAudioTracks:()=>[track],getTracks:()=>[track]};
+    }}}
+  };
+  for (const [key,value] of Object.entries(globals)) {
+    const old=Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{configurable:true,value});
+    t.after(()=>old ? Object.defineProperty(globalThis,key,old) : delete globalThis[key]);
+  }
+  const ui=mountVoice(createElement(),'room','me');
+  const mic=nodes.find(n=>n.textContent==='开麦');
+  await mic.onclick();
+  assert.ok(nodes.some(n=>n.textContent?.includes('设备占用') && n.textContent.includes('仅收听')));
+  assert.equal(mic.disabled,false);
+  await mic.onclick();
+  assert.equal(mic.textContent,'静音');
+  assert.ok(!nodes.some(n=>n.textContent?.includes('设备占用')));
+  ui.dispose();
+  assert.ok(track.stopped);
+});

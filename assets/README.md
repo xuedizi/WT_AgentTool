@@ -1,8 +1,10 @@
 # 写实资产接入
 
-安姐使用 Microsoft Rocketbox 成人角色模型。露娜、艾莉和可可依次使用 Girl01、Girl02 和 Girl03。这三份运行时 GLB 已统一为 1.70 米，并内嵌站立、走动、入座、交谈、点歌和轮舞动作。邀请按钮使用 assets/portraits 中的对应配图。[运行时资产许可](LICENSES.txt)
+安姐和三套顾客造型均使用 Microsoft Rocketbox 成人角色模型。顾客按 suit、casual、street 从 [场景清单](scene.json) 加载，选装和成员列表复用同名 JPG 渲染图。构建前可使用 `node scripts/prepare-guests.mjs` 按固定版本与摘要重新生成顾客模型，也可指定三个原始 GLB 的本地目录作为首个参数。见[转换记录](../art-sources/rocketbox/guests.json)。露娜、艾莉和可可依次使用 Girl01、Girl02 和 Girl03。这三份运行时 GLB 已统一为 1.70 米，并内嵌站立、走动、入座、交谈、点歌和轮舞动作。邀请按钮使用 assets/portraits 中的对应配图。[运行时资产许可](LICENSES.txt)
 
 贝贝使用独立的 beibei.glb。模型内含 52 根骨骼、面部表情、三色服装材质和 13 段动画。包厢默认使用黛蓝色，介绍时使用 talk 串联挥手、说话和鞠躬，轮舞时使用 performance 串联两段舞蹈。骰局另有摇盅、看骰和开盅动作。
+
+AiGirl 增加米拉、晴天、小棠、若溪、宁宁、夜舞、桃桃，均为成年虚拟角色。对应的七个 GLB 和七张同名 PNG 仅用于项目内改造和受邀包厢网页分发。前五位补骨骼，后两位保留来源舞段。见[输入输出摘要](../art-sources/aigirl.json)与[重建和验收步骤](../docs/05-art/美术与音频交付.md)。原模型、预览视频、参考图和导入工具不进入网页资源。
 
 将具备使用权限的模型放入 assets，修改 scene.json 后构建。正式厅已使用 changle-weiyang 预设。以下仅为扩展示例，不是当前发布清单；替换前核对[交付规范](../docs/05-art/美术与音频交付.md)和[素材台账](../docs/08-compliance/素材台账.md)。
 

@@ -8,6 +8,10 @@
 - `npm run deploy:aliyun -- verify` 核对线上版本及公网文件与现有部署包是否一致。
 - 换用新 Mac 时，在确认 SSH 主机指纹后执行一次 `npm run deploy:aliyun -- setup`，用管理员账户授权。它生成本机专用密钥 `~/.ssh/ktv-aliyun-release`，在服务器上把此密钥限制为查询版本和发布 KTV 应用。日常发布直接使用该密钥。接收脚本升级后，重新执行一次 `setup` 安装。
 
+### 发布空间检查
+
+接收端按应用用户可用空间计算，上传、展开文件、构建和切换前为运行服务预留至少 512 MiB，构建前另留待构建文件总量三倍的空间。上传包校验解包后即移除临时压缩包。该检查适用于应用、Docker 和房间数据共用系统盘的部署。若空间不足，先检查磁盘、容器日志及 SQLite 完整性，再决定扩容或清理。禁止用删除数据卷或覆盖数据库的方式腾出空间。若历史备份静态文件已做硬链接去重，恢复时先复制到独立目录，不原地改写备份。
+
 ## 首次部署实例
 
 1. 在阿里云选择一台带公网 IP 的 Linux 轻量应用服务器，安装 Docker Engine 和 Compose v2。已有阿里云 ECS 也可以使用同一部署包。[Ubuntu 安装 Docker](https://docs.docker.com/engine/install/ubuntu/)
@@ -62,3 +66,47 @@ docker compose logs --tail=60 caddy
 ```
 
 若校验提示无法识别 `profile`，运行 `docker compose pull caddy` 后重新校验。Caddy 使用 Let's Encrypt 的短期 IP 证书并自动续期，需保持公网 TCP 80、443 可达。签发成功后，用手机移动网络打开 `https://实际公网IPv4/` 验证登录和建房。[Let's Encrypt IP 证书](https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability)
+
+## LiveKit 自托管切换
+
+当前应用的生产模式默认使用 LiveKit。仅有应用发布密钥时不能更改 Compose、代理和云防火墙。需先由有管理权限的会话在现有实例准备基础设施，保留原应用和数据库。使用服务器自己的公网 IPv4 和现用的 Caddyfile 名称。管理端口 7880 仅在 Docker 内网使用，公网只代理同源 HTTPS/WSS 下的 RTC 信令。开放 TCP 7881、UDP 7882 作为媒体端口，保留现有 HTTPS、SSH 和 TURN 规则。参阅 [LiveKit 端口表](https://docs.livekit.io/transport/self-hosting/ports-firewall/)及 [1.14.1 配置](https://github.com/livekit/livekit/blob/v1.14.1/config-sample.yaml)。
+
+1. 在部署目录备份当前 Compose 覆盖文件及其链接目标，核对磁盘、容器、端口占用和防火墙。提前拉取 livekit/livekit-server:v1.14.1。将本版 enable-livekit.py 通过管理会话放入该目录。脚本支持无覆盖文件或项目生成的 TURN 覆盖链接，遇到自定义配置会拒绝覆盖。
+2. 使用下列命令生成密钥、验证配置并启动 SFU 与代理。域名配置使用 Caddyfile 代替 Caddyfile.ip。保持现有应用运行。生成器复用原 TURN 设置，后续变更须合并到覆盖文件。不要输出展开后的 Compose 配置或容器环境。私有目录 .ktv-livekit 不进入应用包、源码库或站点。
+
+```sh
+python3 enable-livekit.py 实例公网IPv4 Caddyfile.ip livekit
+docker compose config --quiet
+docker compose up -d --no-deps livekit
+docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+docker compose up -d --no-deps --force-recreate caddy
+```
+
+3. 确认网站可用，公网 /rtc 拒绝无凭据请求。使用模拟身份验证公网双向媒体后从发布机执行 npm run deploy:aliyun。接收器只更新应用，临时容器不继承线上配置。正式应用启动时会用一次性媒体房间验证授权和撤权，失败会使应用健康检查失败。切换后刷新所有旧页面，主动点击收听或开麦。核对 /v2/voice-transport.js、/vendor/livekit-2.26.3.js 与线上版本，检查拒麦、离房、换页、双向收发和旧授权拒绝。
+4. 回退时先限制新的语音加入，结束本实例的 SFU，生成 Mesh 配置，再重建代理和应用。不要覆盖 SQLite。回退后所有成员刷新页面。重新启用前，在没有活跃 SFU 的状态下将 .ktv-livekit/keys.json 移到受控的私有备份目录再生成新密钥，避免重启后旧授权复用。
+
+```sh
+docker compose stop livekit
+python3 enable-livekit.py 实例公网IPv4 Caddyfile.ip mesh
+docker compose config --quiet
+docker compose up -d --no-deps --force-recreate caddy app
+```
+
+运行时 KTV_VOICE_TRANSPORT 取 livekit 或 mesh。LIVEKIT_URL 为浏览器端 WSS 根地址，LIVEKIT_API_URL 为同实例的内网管理地址，LIVEKIT_API_KEY、LIVEKIT_API_SECRET 只注入服务端。应用与 SFU 时钟须同步。不要对 /rtc 记录含查询参数的请求或转发 Cookie。无需 Redis、录制、转码或机器人。单实例重启会中断媒体，业务断连会停麦。默认回退以整实例为单位。切换期间不要同时运行第二份使用同一业务数据库的应用。
+
+## 可选的百炼 AI 语音
+
+只使用北京地域的 `qwen3.8-omni-flash-realtime`。[核对免费额度](https://help.aliyun.com/zh/model-studio/new-free-quota/)并确认目标模型「免费额度用完即停」已开启且配置已生效后，才在服务端私有环境配置以下四个必填项和可选的备用密钥。
+
+| 变量 | 服务端用途 |
+|---|---|
+| KTV_SOFA_CHAT | 默认 `preset`，选择 `bailian` 后可在网页切换两种模式 |
+| KTV_BAILIAN_WORKSPACE | 北京地域业务空间 ID，仅 ID，不填网址 |
+| DASHSCOPE_API_KEY | 对应空间的私有 API Key |
+| KTV_FREE_TIER_VERIFIED | 管理员确认上述保护已生效后填写完整模型 ID `qwen3.8-omni-flash-realtime` |
+| KTV_BAILIAN_FALLBACKS | 可选，按顺序填写 `业务空间ID:密钥`，多组用英文逗号分隔。仅接受北京业务空间 ID，不填 URL。逐空间核实免费保护、模型权限和语音处理授权 |
+| DASHSCOPE_FALLBACK_KEYS | 兼容旧版，同一主空间的备用密钥。仅在 KTV_BAILIAN_FALLBACKS 为空时读取 |
+
+从 0.1.38 迁移时，把备用密钥逐一配对后从原变量移除，保留首选配置。无效配对跳过，重复密钥采用首个有效配对。退回旧版时只保留同空间密钥，禁止向其他空间试发凭据。更新后在独立进程模拟额度耗尽，核对每次握手的空间与密钥配对，不打印鉴权头。
+
+应用无法代查或改变云端计费开关。任一必填项缺失则仅预设。配置变更需重建应用容器才能生效。既有接收脚本仅替换 app，需单独核对在线 Compose 的 app.environment 传入以上变量，保留现有语音、数据库和代理配置。密钥不入发布包，禁止输出完整容器环境。退出试用时改回 `preset` 并撤去密钥及确认值。

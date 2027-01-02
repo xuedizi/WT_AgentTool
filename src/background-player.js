@@ -2,27 +2,49 @@ import { backgroundArtists, backgroundPlaylists, backgroundTracks } from './back
 import { backgroundAt } from './background-timeline.js';
 
 // The room owns the timeline. Autoplay permission and volume belong to the device.
-export function mountBackgroundPlayer(root, selectTrack, now = Date.now) {
+export function mountBackgroundPlayer(root, send, now = Date.now, deferred = false) {
   root.classList.add('background-player');
-  root.innerHTML = `<strong>包厢背景音乐</strong>
-    <div class="bg-controls"><button type="button" data-prev>上一首</button>
+  root.hidden = true;
+  root.innerHTML = `<details class="track-info">
+    <summary aria-label="包厢音乐 · 曲目信息" title="曲目信息">
+      <span class="record" aria-hidden="true"></span>包厢音乐
+    </summary>
+    <div class="track-credits">
+      <strong data-track></strong>
+      <a data-source target="_blank" rel="noopener"></a>
+      <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="license noopener">CC BY 3.0</a>
+    </div>
+    </details>
+    <p class="music-scope" data-scope aria-live="polite"></p>
     <select aria-label="为全包厢选择背景音乐">${backgroundPlaylists.map(playlist =>
       `<optgroup label="${playlist.name}">${playlist.tracks.map(track =>
         `<option value="${track.id}">${track.title}</option>`).join('')}</optgroup>`).join('')}</select>
-    <button type="button" data-next>下一首</button></div>
-    <div class="bg-controls"><button type="button" data-listen>本机静音</button>
-    <label>本机音量 <input aria-label="背景音乐音量" type="range" min="0" max="100" value="18"></label></div>
-    <small><a data-source target="_blank" rel="noopener"></a> ·
-    <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · 全包厢同步</small>
+    <progress aria-label="包厢曲目进度" max="1" value="0"></progress>
+    <div class="bg-controls" role="group" aria-label="全包厢同步">
+      <button type="button" data-prev aria-label="上一首" title="上一首"></button>
+      <button type="button" data-pause>暂停音乐</button>
+      <button type="button" data-next aria-label="下一首" title="下一首"></button>
+    </div>
+    <div class="bg-volume">
+      <button type="button" data-listen>本机静音</button>
+      <input aria-label="背景音乐音量" type="range" min="0" max="100" value="18">
+      <span aria-hidden="true" data-level>18%</span>
+    </div>
     <small role="status"></small>`;
   const find = selector => root.querySelector(selector);
   const select = find('select'), listen = find('[data-listen]'), source = find('[data-source]');
   const status = find('[role=status]'), previous = find('[data-prev]'), next = find('[data-next]');
+  const progress = find('progress'), record = find('.record'), level = find('[data-level]');
+  const details = find('.track-info'), title = find('[data-track]');
+  const pauseButton = find('[data-pause]'), scope = find('[data-scope]');
   const audio = new Audio();
-  audio.volume = 0.18;
+  let gain=0.18, duck=1;
+  audio.volume = gain;
   audio.preload = 'none';
   let anchor = null, loaded = '', muted = false, suspended = false, blocked = false;
-  let version = 0, pending = false;
+  let version = 0, pending = false, sending = false;
+  audio.onplaying = () => { record.dataset.playing = 'true'; };
+  audio.onpause = audio.onwaiting = () => { record.dataset.playing = 'false'; };
   function halt() {
     version++;
     pending = false;
@@ -32,14 +54,20 @@ export function mountBackgroundPlayer(root, selectTrack, now = Date.now) {
     const position = backgroundAt(anchor, now());
     if (!position) return;
     const { track, offsetMs } = position;
+    progress.value = offsetMs / track.durationMs;
     if (select.value !== track.id) select.value = track.id;
+    if (select.title !== track.title) {
+      select.title = track.title;
+      title.textContent = track.title;
+    }
     if (source.dataset.album !== track.album) {
       source.dataset.album = track.album;
       source.textContent = backgroundArtists[track.album];
       source.href = 'https://archive.org/details/' + track.album;
     }
-    listen.textContent = muted || blocked ? '本机收听' : '本机静音';
-    if (suspended || muted) return;
+    const listenLabel = deferred || muted || blocked ? '本机收听' : '本机静音';
+    if (listen.textContent !== listenLabel) listen.textContent = listenLabel;
+    if (deferred || suspended || muted) return;
     if (loaded !== track.id) {
       halt();
       loaded = track.id;
@@ -68,7 +96,8 @@ export function mountBackgroundPlayer(root, selectTrack, now = Date.now) {
     listen.textContent = '本机收听';
   };
   listen.onclick = () => {
-    if (blocked) {
+    if (deferred) deferred = false;
+    else if (blocked) {
       if (audio.error) loaded = '';
       blocked = false;
       muted = false;
@@ -77,13 +106,40 @@ export function mountBackgroundPlayer(root, selectTrack, now = Date.now) {
     status.textContent = '';
     sync();
   };
-  find('input').oninput = event => { audio.volume = Number(event.target.value) / 100; };
-  async function choose(id) {
+  find('input').oninput = event => {
+    gain = Number(event.target.value) / 100;
+    audio.volume=gain*duck;
+    level.textContent = event.target.value + '%';
+  };
+  function controls() {
+    const manual = Boolean(anchor?.manualPaused);
+    const cast = anchor?.pausedAt != null && (!manual || anchor.castPaused);
+    const message = cast ? (manual ? '选人中 · 已手动暂停' : '选人中，选完自动续播') : '';
+    if (scope.textContent !== message) scope.textContent = message;
+    const label = cast ? (manual ? '选完续播' : '已暂停') : manual ? '继续播放' : '暂停音乐';
+    if (pauseButton.textContent !== label) pauseButton.textContent = label;
+    pauseButton.title = cast ? label : manual ? '继续播放全包厢背景音乐' : '暂停全包厢背景音乐';
+    pauseButton.dataset.resume = String(manual);
+    pauseButton.disabled = sending || Boolean(cast && !manual);
+    previous.disabled = next.disabled = select.disabled = sending;
+  }
+  async function command(type, payload) {
+    if (sending || !anchor) return;
+    sending = true;
+    controls();
+    if (!blocked) status.textContent = '';
+    try { await send(type, payload); }
+    catch { status.textContent = type === 'background.select' ? '未能切歌，请重试。' : '音乐操作失败，请重试。'; }
+    finally { sending = false; controls(); sync(); }
+  }
+  pauseButton.onclick = () => {
+    if (pauseButton.disabled) return;
+    return command(anchor?.manualPaused ? 'background.resume' : 'background.pause');
+  };
+  function choose(id) {
+    deferred = false;
     if (audio.error) { blocked = false; loaded = ''; }
-    previous.disabled = next.disabled = select.disabled = true;
-    try { await selectTrack(id); }
-    catch { status.textContent = '未能切歌，请重试。'; }
-    finally { previous.disabled = next.disabled = select.disabled = false; sync(); }
+    return command('background.select', { trackId:id });
   }
   function adjacent(step) {
     const current = backgroundAt(anchor, now());
@@ -95,14 +151,33 @@ export function mountBackgroundPlayer(root, selectTrack, now = Date.now) {
   next.onclick = () => adjacent(1);
   select.onchange = () => { void choose(select.value); };
   return {
-    update(nextAnchor, foreground = false) {
-      if ((foreground && !suspended) || (!nextAnchor && anchor)) halt();
-      suspended = foreground;
+    resume() {
+      if (!deferred) return;
+      deferred = false;
+      sync();
+    },
+    update(nextAnchor, foreground = false, speaking = false) {
+      const nextGain=speaking ? .25 : 1;
+      if (duck!==nextGain) {
+        duck=nextGain;
+        audio.volume=gain*duck;
+      }
+      const pause = foreground || nextAnchor?.pausedAt != null;
+      if ((pause && !suspended) || (!nextAnchor && anchor)) halt();
+      if (Boolean(anchor) !== Boolean(nextAnchor)) {
+        root.hidden = !nextAnchor;
+        if (!nextAnchor) details.open = false;
+      }
+      suspended = pause;
+      const changed = anchor !== nextAnchor;
       anchor = nextAnchor;
+      if (changed) controls();
       sync();
     },
     stop() {
       anchor = null;
+      root.hidden = true;
+      details.open = false;
       loaded = '';
       blocked = false;
       halt();

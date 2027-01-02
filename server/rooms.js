@@ -3,7 +3,8 @@ import { recordEntry } from './metrics.js';
 import { viewExperience, leaveExperience } from './experience.js';
 import { randomUUID } from 'node:crypto';
 import { fail, transaction } from './db.js';
-import { avatars, digest, me, token } from './session.js';
+import { guestTitle } from '../src/lounge-program.js';
+import { digest, me, token } from './session.js';
 
 export function requireMember(db, guestId, roomId, at) {
   const row = db
@@ -18,16 +19,10 @@ export function snapshot(db, guestId, roomId, now) {
   const { revision } = db.prepare('SELECT revision FROM rooms WHERE id=?').get(roomId);
   const members = db
     .prepare(
-      `SELECT members.id AS memberId, avatar_id AS avatarId, slot FROM members
+      `SELECT members.id AS memberId, avatar_id AS avatarId, slot, COALESCE(display_title, '来宾') AS name FROM members
     JOIN guests ON guests.id=members.guest_id WHERE room_id=? ORDER BY slot`
     )
-    .all(roomId)
-    .map(({ memberId, avatarId, slot }) => ({
-      memberId,
-      avatarId,
-      slot,
-      name: avatars.get(avatarId) + ' ' + slot
-    }));
+    .all(roomId);
   return {
     roomId,
     revision,
@@ -39,7 +34,7 @@ export function snapshot(db, guestId, roomId, now) {
 export function enter(
   db,
   guestId,
-  { requestId, replaceRoomId },
+  { requestId, replaceRoomId, displayTitle },
   invitation,
   { initialDeadline, emptyDeadline, now, onChanged }
 ) {
@@ -81,6 +76,9 @@ export function enter(
       db.prepare('INSERT INTO rooms(id) VALUES(?)').run(roomId);
     }
     if (guest.roomId !== roomId) {
+      // Only a new membership can choose a room-visible title.
+      const title = displayTitle === undefined ? null : guestTitle(displayTitle);
+      if (title === '') fail(400, 'INVALID_TITLE');
       const used = db.prepare('SELECT slot FROM members WHERE room_id=? ORDER BY slot').all(roomId);
       let slot = 1;
       for (const row of used) {
@@ -93,12 +91,13 @@ export function enter(
         departedRoomId = guest.roomId;
       }
       const memberId = randomUUID();
-      db.prepare('INSERT INTO members(id,room_id,guest_id,slot,offline_deadline) VALUES(?,?,?,?,?)').run(
+      db.prepare('INSERT INTO members(id,room_id,guest_id,slot,offline_deadline,display_title) VALUES(?,?,?,?,?,?)').run(
         memberId,
         roomId,
         guestId,
         slot,
-        initialDeadline
+        initialDeadline,
+        title
       );
       recordEntry(db, memberId, now);
       db.prepare('UPDATE rooms SET empty_deadline=NULL,revision=revision+1 WHERE id=?').run(roomId);

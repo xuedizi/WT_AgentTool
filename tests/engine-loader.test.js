@@ -17,7 +17,7 @@ test('overlapping scene mounts share each script download and a failed download 
   const nodes = [];
   t.mock.method(globalThis, 'setTimeout', () => 0);
   const previous = globalThis.document;
-  globalThis.document = { head: {append: node => nodes.push(node)}, createElement: () => ({ remove() {} }) };
+  globalThis.document = { head: {append: node => nodes.push(node)}, createElement: () => ({ relList: { supports: () => true }, remove() {} }) };
   t.after(() => { if (previous) globalThis.document = previous; else delete globalThis.document; });
   const { loadScript } = await import('../src/engine-loader.js');
   const first = loadScript('/engine.js'), next = loadScript('/engine.js');
@@ -40,7 +40,7 @@ test('a late timed-out download cannot execute alongside its fallback', async (t
   let deadline;
   t.mock.method(globalThis, 'setTimeout', callback => { deadline = callback; return 0; });
   const previous = globalThis.document;
-  globalThis.document = { head: {append: node => nodes.push(node)}, createElement: tag => ({ tag, remove() {} }) };
+  globalThis.document = { head: {append: node => nodes.push(node)}, createElement: tag => ({ tag, relList: { supports: () => true }, remove() {} }) };
   t.after(() => { if (previous) globalThis.document = previous; else delete globalThis.document; });
   const { loadScript } = await import('../src/engine-loader.js');
   const late = loadScript('/slow.js');
@@ -55,7 +55,7 @@ test('re-entering while the CDN is pending joins the same fallback attempt', asy
   const nodes = [];
   t.mock.method(globalThis, 'setTimeout', () => 0);
   const previous = globalThis.document;
-  globalThis.document = { head: { append: node => nodes.push(node) }, createElement: () => ({ remove() {} }) };
+  globalThis.document = { head: { append: node => nodes.push(node) }, createElement: () => ({ relList: { supports: () => true }, remove() {} }) };
   t.after(() => { if (previous) globalThis.document = previous; else delete globalThis.document; });
   const initial = loadBabylon();
   nodes[0].onerror();
@@ -66,4 +66,56 @@ test('re-entering while the CDN is pending joins the same fallback attempt', asy
   const results = Promise.allSettled([initial, reentry]);
   nodes[1].onerror();
   assert.deepEqual((await results).map(item => item.status), ['rejected', 'rejected']);
+});
+
+test('无脚本预加载支持时，同一脚本直接加载一次', async t => {
+  const { loadScript } = await import('../src/engine-loader.js');
+  const nodes = [];
+  const previous = globalThis.document;
+  globalThis.document = {
+    head: { append: node => nodes.push(node) },
+    createElement: tag => ({ tag, relList: { supports: () => false }, remove() {} })
+  };
+  t.after(() => { if (previous) globalThis.document = previous; else delete globalThis.document; });
+  t.mock.method(globalThis, 'setTimeout', () => 0);
+  const first = loadScript('/mobile.js');
+  const second = loadScript('/mobile.js');
+  assert.deepEqual(nodes.map(node => node.src), ['/mobile.js']);
+  nodes[0].onload();
+  await Promise.all([first, second]);
+});
+
+test('CDN 优先时远程失败回到本地，成功后不再加载第二份', async () => {
+  for (const fail of [true, false]) {
+    let B;
+    const urls = [];
+    await loadBabylon({ remoteFirst: true, namespace: () => B, loadScript: async url => {
+      urls.push(url);
+      if (fail && urls.length === 1) throw Error('offline');
+      B = { Engine: class {}, Scene: class {} };
+    }});
+    assert.match(urls[0], /^https:\/\/cdn\.jsdelivr\.net\/npm\/babylonjs@8\.0\.0\//);
+    assert.equal(urls.length, fail ? 2 : 1);
+    if (fail) assert.equal(urls[1], './vendor/babylon-8.0.0.js');
+  }
+});
+
+test('引擎和 GLB 插件的 CDN 摘要与发布包相同，预加载与执行都校验', async t => {
+  const { createHash } = await import('node:crypto');
+  const { readFile } = await import('node:fs/promises');
+  const { loadScript } = await import('../src/engine-loader.js');
+  const nodes = [];
+  const previous = globalThis.document;
+  globalThis.document = {head:{append:node=>nodes.push(node)},createElement:()=>({remove(){},relList:{supports:()=>true}})};
+  t.after(() => { if (previous) globalThis.document=previous; else delete globalThis.document; });
+  for (const [remote,local] of [['babylonjs@8.0.0/babylon.js','babylon'],['babylonjs-loaders@8.0.0/babylonjs.loaders.min.js','babylon-loaders']]) {
+    const bytes = await readFile('vendor/'+local+'-8.0.0.js');
+    const expected = 'sha384-'+createHash('sha384').update(bytes).digest('base64');
+    const request = loadScript('https://cdn.jsdelivr.net/npm/'+remote);
+    assert.equal(nodes.at(-1).integrity,expected);
+    nodes.at(-1).onload();
+    assert.equal(nodes.at(-1).integrity,expected);
+    nodes.at(-1).onload();
+    await request;
+  }
 });

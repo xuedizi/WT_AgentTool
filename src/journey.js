@@ -22,5 +22,5 @@ export function samplePath(points,d){
   if(!points.length)return {position:[0,0,0],angle:0};
   let remaining=Math.max(0,d),angle=0;
   for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],length=distance(a,b);angle=Math.atan2(-(b[0]-a[0]),b[2]-a[2]);if(remaining<=length)return {position:lerp(a,b,length?remaining/length:0),angle};remaining-=length;}
-  return {position:[...points.at(-1)],angle};
+  return {position:[...points[points.length - 1]],angle};
 }

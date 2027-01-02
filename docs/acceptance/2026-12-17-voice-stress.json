@@ -1,0 +1,838 @@
+[
+  {
+    "transport": "mesh",
+    "mode": "scene",
+    "red": false,
+    "n": 10,
+    "views": 10,
+    "chrome": "159.0.8154.59",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Max, Unspecified Version)",
+    "windows": [
+      {
+        "profile": "direct",
+        "seconds": 30,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 90,
+            "tx": 90,
+            "rx": 90,
+            "publisherKbps": 387.3,
+            "peakPeerKbps": 391.7,
+            "totalDownKbps": 3872.5,
+            "audioDownKbps": 2180.2,
+            "packets": 136635,
+            "lost": 0,
+            "jitterP95ms": 1,
+            "rttP95ms": 1,
+            "taskMsPerSec": 294.3,
+            "routes": 90,
+            "lossPct": 0,
+            "concealedPct": 0,
+            "bufferMs": 29.29,
+            "views": 10,
+            "fps": 31.25,
+            "minFps": 31.22
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "transport": "livekit",
+    "mode": "scene",
+    "red": false,
+    "n": 10,
+    "views": 10,
+    "chrome": "159.0.8154.59",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Max, Unspecified Version)",
+    "windows": [
+      {
+        "profile": "direct",
+        "seconds": 30,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 40.1,
+            "peakPeerKbps": 40.6,
+            "totalDownKbps": 3232.9,
+            "audioDownKbps": 2199.7,
+            "packets": 135121,
+            "lost": 0,
+            "jitterP95ms": 0,
+            "rttP95ms": 1,
+            "taskMsPerSec": 284.2,
+            "routes": 10,
+            "lossPct": 0,
+            "concealedPct": 0.02,
+            "bufferMs": 44.02,
+            "views": 10,
+            "fps": 31.25,
+            "minFps": 31.24
+          }
+        ],
+        "load": {
+          "rooms": 1,
+          "users": 10,
+          "cpuPct": 25.08,
+          "peakCpuPct": 28.86,
+          "rssMiB": 147.56,
+          "goroutines": 923,
+          "inKbps": 324.72,
+          "outKbps": 2632.92
+        }
+      }
+    ]
+  },
+  {
+    "transport": "mesh",
+    "mode": "relay",
+    "red": false,
+    "n": 10,
+    "views": 10,
+    "chrome": "159.0.8154.59",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Max, Unspecified Version)",
+    "windows": [
+      {
+        "profile": "clean",
+        "seconds": 12,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 90,
+            "tx": 90,
+            "rx": 90,
+            "publisherKbps": 387.1,
+            "peakPeerKbps": 393.4,
+            "totalDownKbps": 3869.3,
+            "audioDownKbps": 2168.1,
+            "packets": 54815,
+            "lost": 0,
+            "jitterP95ms": 3,
+            "rttP95ms": 9,
+            "taskMsPerSec": 285.3,
+            "routes": 90,
+            "lossPct": 0,
+            "concealedPct": 0,
+            "bufferMs": 83.06,
+            "views": 10,
+            "fps": 31.25,
+            "minFps": 31.25
+          }
+        ],
+        "network": {
+          "sent": 66080,
+          "randomDrops": 0,
+          "capDrops": 0,
+          "upstreamBytes": 6157079
+        }
+      },
+      {
+        "profile": "loss",
+        "seconds": 12,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 90,
+            "tx": 90,
+            "rx": 90,
+            "publisherKbps": 411.8,
+            "peakPeerKbps": 428.5,
+            "totalDownKbps": 3911.1,
+            "audioDownKbps": 2056.3,
+            "packets": 57770,
+            "lost": 2963,
+            "jitterP95ms": 12,
+            "rttP95ms": 189,
+            "taskMsPerSec": 302.4,
+            "routes": 90,
+            "lossPct": 4.88,
+            "concealedPct": 7.07,
+            "bufferMs": 226.45,
+            "views": 10,
+            "fps": 31.25,
+            "minFps": 31.2
+          }
+        ],
+        "network": {
+          "sent": 64450,
+          "randomDrops": 3312,
+          "capDrops": 0,
+          "upstreamBytes": 6210822
+        }
+      },
+      {
+        "profile": "limited",
+        "seconds": 12,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 90,
+            "tx": 90,
+            "rx": 90,
+            "publisherKbps": 379.7,
+            "peakPeerKbps": 408.9,
+            "totalDownKbps": 2392.7,
+            "audioDownKbps": 1010.2,
+            "packets": 39621,
+            "lost": 21444,
+            "jitterP95ms": 14,
+            "rttP95ms": 242,
+            "taskMsPerSec": 298.1,
+            "routes": 90,
+            "lossPct": 35.12,
+            "concealedPct": 36.46,
+            "bufferMs": 237.26,
+            "views": 10,
+            "fps": 31.25,
+            "minFps": 31.2
+          }
+        ],
+        "network": {
+          "sent": 45282,
+          "randomDrops": 0,
+          "capDrops": 22694,
+          "upstreamBytes": 3836915
+        }
+      },
+      {
+        "profile": "recovery",
+        "seconds": 12,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 90,
+            "tx": 90,
+            "rx": 90,
+            "publisherKbps": 369.4,
+            "peakPeerKbps": 380.6,
+            "totalDownKbps": 3691.2,
+            "audioDownKbps": 1714.3,
+            "packets": 59825,
+            "lost": 0,
+            "jitterP95ms": 2,
+            "rttP95ms": 9,
+            "taskMsPerSec": 297.2,
+            "routes": 90,
+            "lossPct": 0,
+            "concealedPct": 0,
+            "bufferMs": 165.37,
+            "views": 10,
+            "fps": 31.25,
+            "minFps": 31.19
+          }
+        ],
+        "network": {
+          "sent": 70007,
+          "randomDrops": 0,
+          "capDrops": 0,
+          "upstreamBytes": 5898904
+        }
+      }
+    ]
+  },
+  {
+    "transport": "livekit",
+    "mode": "relay",
+    "red": false,
+    "n": 10,
+    "views": 10,
+    "chrome": "159.0.8154.59",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Max, Unspecified Version)",
+    "windows": [
+      {
+        "profile": "clean",
+        "seconds": 12,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 40,
+            "peakPeerKbps": 40.8,
+            "totalDownKbps": 3216.6,
+            "audioDownKbps": 2182.4,
+            "packets": 54191,
+            "lost": 0,
+            "jitterP95ms": 1,
+            "rttP95ms": 2,
+            "taskMsPerSec": 284.6,
+            "routes": 10,
+            "lossPct": 0,
+            "concealedPct": 0,
+            "bufferMs": 39.35,
+            "views": 10,
+            "fps": 31.25,
+            "minFps": 31.25
+          }
+        ],
+        "load": {
+          "rooms": 1,
+          "users": 10,
+          "cpuPct": 21.87,
+          "peakCpuPct": 23.75,
+          "rssMiB": 142.45,
+          "goroutines": 922,
+          "inKbps": 323.49,
+          "outKbps": 2597.94
+        },
+        "network": {
+          "sent": 6416,
+          "randomDrops": 0,
+          "capDrops": 0,
+          "upstreamBytes": 635803
+        }
+      },
+      {
+        "profile": "loss",
+        "seconds": 12,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 67.5,
+            "peakPeerKbps": 70.2,
+            "totalDownKbps": 3268.1,
+            "audioDownKbps": 2146.9,
+            "packets": 54048,
+            "lost": 45,
+            "jitterP95ms": 12,
+            "rttP95ms": 86,
+            "taskMsPerSec": 284.4,
+            "routes": 10,
+            "lossPct": 0.08,
+            "concealedPct": 2.04,
+            "bufferMs": 130.86,
+            "views": 10,
+            "fps": 31.25,
+            "minFps": 31.2
+          }
+        ],
+        "load": {
+          "rooms": 1,
+          "users": 10,
+          "cpuPct": 29.91,
+          "peakCpuPct": 35.81,
+          "rssMiB": 144.69,
+          "goroutines": 923,
+          "inKbps": 323.6,
+          "outKbps": 2695.38
+        },
+        "network": {
+          "sent": 16702,
+          "randomDrops": 875,
+          "capDrops": 0,
+          "upstreamBytes": 1039505
+        }
+      },
+      {
+        "profile": "limited",
+        "seconds": 12,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 46.1,
+            "peakPeerKbps": 46.8,
+            "totalDownKbps": 3172.6,
+            "audioDownKbps": 2140.3,
+            "packets": 54016,
+            "lost": 3,
+            "jitterP95ms": 11,
+            "rttP95ms": 96,
+            "taskMsPerSec": 282.6,
+            "routes": 10,
+            "lossPct": 0.01,
+            "concealedPct": 0,
+            "bufferMs": 133.42,
+            "views": 10,
+            "fps": 31.25,
+            "minFps": 31.2
+          }
+        ],
+        "load": {
+          "rooms": 1,
+          "users": 10,
+          "cpuPct": 24.3,
+          "peakCpuPct": 25.55,
+          "rssMiB": 144.77,
+          "goroutines": 922,
+          "inKbps": 304.71,
+          "outKbps": 2479.5
+        },
+        "network": {
+          "sent": 9239,
+          "randomDrops": 0,
+          "capDrops": 0,
+          "upstreamBytes": 739594
+        }
+      },
+      {
+        "profile": "recovery",
+        "seconds": 12,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 39.4,
+            "peakPeerKbps": 40.5,
+            "totalDownKbps": 3173.8,
+            "audioDownKbps": 2140.9,
+            "packets": 54048,
+            "lost": 0,
+            "jitterP95ms": 1,
+            "rttP95ms": 4,
+            "taskMsPerSec": 297.4,
+            "routes": 10,
+            "lossPct": 0,
+            "concealedPct": 0.03,
+            "bufferMs": 88.52,
+            "views": 10,
+            "fps": 31.25,
+            "minFps": 31.21
+          }
+        ],
+        "load": {
+          "rooms": 1,
+          "users": 10,
+          "cpuPct": 24.37,
+          "peakCpuPct": 27.25,
+          "rssMiB": 146.75,
+          "goroutines": 922,
+          "inKbps": 319.05,
+          "outKbps": 2650.73
+        },
+        "network": {
+          "sent": 6365,
+          "randomDrops": 0,
+          "capDrops": 0,
+          "upstreamBytes": 627744
+        }
+      }
+    ]
+  },
+  {
+    "transport": "livekit",
+    "mode": "relay",
+    "red": true,
+    "n": 10,
+    "views": 10,
+    "chrome": "159.0.8154.59",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Max, Unspecified Version)",
+    "windows": [
+      {
+        "profile": "clean",
+        "seconds": 12,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 66.4,
+            "peakPeerKbps": 68.2,
+            "totalDownKbps": 5602.9,
+            "audioDownKbps": 4569.7,
+            "packets": 54217,
+            "lost": 0,
+            "jitterP95ms": 3,
+            "rttP95ms": 2,
+            "taskMsPerSec": 302.2,
+            "routes": 10,
+            "lossPct": 0,
+            "concealedPct": 0,
+            "bufferMs": 63.69,
+            "views": 10,
+            "fps": 31.24,
+            "minFps": 31.2
+          }
+        ],
+        "load": {
+          "rooms": 1,
+          "users": 10,
+          "cpuPct": 24.22,
+          "peakCpuPct": 27.06,
+          "rssMiB": 143.39,
+          "goroutines": 924,
+          "inKbps": 588.28,
+          "outKbps": 5047.89
+        },
+        "network": {
+          "sent": 6412,
+          "randomDrops": 0,
+          "capDrops": 0,
+          "upstreamBytes": 1035368
+        }
+      },
+      {
+        "profile": "loss",
+        "seconds": 12,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 66.3,
+            "peakPeerKbps": 67.3,
+            "totalDownKbps": 5451,
+            "audioDownKbps": 4443.6,
+            "packets": 53916,
+            "lost": 2712,
+            "jitterP95ms": 11,
+            "rttP95ms": 96,
+            "taskMsPerSec": 325.8,
+            "routes": 10,
+            "lossPct": 4.79,
+            "concealedPct": 0.39,
+            "bufferMs": 271.23,
+            "views": 10,
+            "fps": 30.96,
+            "minFps": 30.88
+          }
+        ],
+        "load": {
+          "rooms": 1,
+          "users": 10,
+          "cpuPct": 25.23,
+          "peakCpuPct": 29.21,
+          "rssMiB": 137.97,
+          "goroutines": 923,
+          "inKbps": 582.58,
+          "outKbps": 4756.1
+        },
+        "network": {
+          "sent": 6114,
+          "randomDrops": 319,
+          "capDrops": 0,
+          "upstreamBytes": 988270
+        }
+      },
+      {
+        "profile": "limited",
+        "seconds": 12,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 66.3,
+            "peakPeerKbps": 67.3,
+            "totalDownKbps": 5590,
+            "audioDownKbps": 4555.5,
+            "packets": 54222,
+            "lost": 2,
+            "jitterP95ms": 11,
+            "rttP95ms": 95,
+            "taskMsPerSec": 320.6,
+            "routes": 10,
+            "lossPct": 0,
+            "concealedPct": 0,
+            "bufferMs": 191.56,
+            "views": 10,
+            "fps": 31.25,
+            "minFps": 31.23
+          }
+        ],
+        "load": {
+          "rooms": 1,
+          "users": 10,
+          "cpuPct": 25.84,
+          "peakCpuPct": 28.57,
+          "rssMiB": 140.61,
+          "goroutines": 923,
+          "inKbps": 582.85,
+          "outKbps": 4877.73
+        },
+        "network": {
+          "sent": 6365,
+          "randomDrops": 0,
+          "capDrops": 0,
+          "upstreamBytes": 1030637
+        }
+      },
+      {
+        "profile": "recovery",
+        "seconds": 12,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 66.2,
+            "peakPeerKbps": 67.1,
+            "totalDownKbps": 5580.9,
+            "audioDownKbps": 4548.1,
+            "packets": 54058,
+            "lost": 0,
+            "jitterP95ms": 1,
+            "rttP95ms": 2,
+            "taskMsPerSec": 299.7,
+            "routes": 10,
+            "lossPct": 0,
+            "concealedPct": 0,
+            "bufferMs": 158.04,
+            "views": 10,
+            "fps": 31.24,
+            "minFps": 31.2
+          }
+        ],
+        "load": {
+          "rooms": 1,
+          "users": 10,
+          "cpuPct": 24.78,
+          "peakCpuPct": 26.13,
+          "rssMiB": 141.08,
+          "goroutines": 922,
+          "inKbps": 611.59,
+          "outKbps": 5224.86
+        },
+        "network": {
+          "sent": 6367,
+          "randomDrops": 0,
+          "capDrops": 0,
+          "upstreamBytes": 1029853
+        }
+      }
+    ]
+  },
+  {
+    "transport": "livekit",
+    "mode": "load",
+    "red": false,
+    "n": 10,
+    "views": 0,
+    "chrome": "159.0.8154.59",
+    "windows": [
+      {
+        "profile": "idle",
+        "seconds": 5,
+        "rooms": [],
+        "load": {
+          "rooms": 0,
+          "users": 0,
+          "cpuPct": 0.25,
+          "peakCpuPct": 0.45,
+          "rssMiB": 49.8,
+          "goroutines": 114,
+          "inKbps": 0,
+          "outKbps": 0
+        }
+      },
+      {
+        "profile": "direct",
+        "seconds": 30,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 40,
+            "peakPeerKbps": 40.3,
+            "totalDownKbps": 3223.8,
+            "audioDownKbps": 2190.6,
+            "packets": 135047,
+            "lost": 0,
+            "jitterP95ms": 1,
+            "rttP95ms": 1,
+            "taskMsPerSec": 6.6,
+            "routes": 10,
+            "lossPct": 0,
+            "concealedPct": 0,
+            "bufferMs": 25.93
+          }
+        ],
+        "load": {
+          "rooms": 1,
+          "users": 10,
+          "cpuPct": 23,
+          "peakCpuPct": 28.9,
+          "rssMiB": 147.19,
+          "goroutines": 933,
+          "inKbps": 324.1,
+          "outKbps": 2625.38
+        }
+      },
+      {
+        "profile": "direct",
+        "seconds": 30,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 39.7,
+            "peakPeerKbps": 40.4,
+            "totalDownKbps": 3196.3,
+            "audioDownKbps": 2162.4,
+            "packets": 135396,
+            "lost": 0,
+            "jitterP95ms": 0,
+            "rttP95ms": 1,
+            "taskMsPerSec": 5.4,
+            "routes": 10,
+            "lossPct": 0,
+            "concealedPct": 0,
+            "bufferMs": 28.79
+          },
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 40,
+            "peakPeerKbps": 40.1,
+            "totalDownKbps": 3218.8,
+            "audioDownKbps": 2185.8,
+            "packets": 135314,
+            "lost": 0,
+            "jitterP95ms": 0,
+            "rttP95ms": 2,
+            "taskMsPerSec": 5.9,
+            "routes": 10,
+            "lossPct": 0,
+            "concealedPct": 0,
+            "bufferMs": 28.53
+          }
+        ],
+        "load": {
+          "rooms": 2,
+          "users": 20,
+          "cpuPct": 41.39,
+          "peakCpuPct": 46.64,
+          "rssMiB": 185.94,
+          "goroutines": 1732,
+          "inKbps": 643.57,
+          "outKbps": 5210.39
+        }
+      },
+      {
+        "profile": "direct",
+        "seconds": 30,
+        "rooms": [
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 39.6,
+            "peakPeerKbps": 40.4,
+            "totalDownKbps": 3184.8,
+            "audioDownKbps": 2151.4,
+            "packets": 135131,
+            "lost": 0,
+            "jitterP95ms": 1,
+            "rttP95ms": 2,
+            "taskMsPerSec": 5.3,
+            "routes": 10,
+            "lossPct": 0,
+            "concealedPct": 0.01,
+            "bufferMs": 29.85
+          },
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 39.4,
+            "peakPeerKbps": 40.4,
+            "totalDownKbps": 3164.4,
+            "audioDownKbps": 2131,
+            "packets": 135137,
+            "lost": 0,
+            "jitterP95ms": 1,
+            "rttP95ms": 1,
+            "taskMsPerSec": 5.7,
+            "routes": 10,
+            "lossPct": 0,
+            "concealedPct": 0.01,
+            "bufferMs": 30.61
+          },
+          {
+            "n": 10,
+            "publishers": 10,
+            "complete": true,
+            "pc": 10,
+            "tx": 10,
+            "rx": 90,
+            "publisherKbps": 40,
+            "peakPeerKbps": 40.2,
+            "totalDownKbps": 3220,
+            "audioDownKbps": 2186.2,
+            "packets": 135206,
+            "lost": 0,
+            "jitterP95ms": 0,
+            "rttP95ms": 1,
+            "taskMsPerSec": 6.8,
+            "routes": 10,
+            "lossPct": 0,
+            "concealedPct": 0.01,
+            "bufferMs": 30.88
+          }
+        ],
+        "load": {
+          "rooms": 3,
+          "users": 30,
+          "cpuPct": 64.64,
+          "peakCpuPct": 67.98,
+          "rssMiB": 232.14,
+          "goroutines": 2542,
+          "inKbps": 960.14,
+          "outKbps": 7770.42
+        }
+      }
+    ]
+  }
+]

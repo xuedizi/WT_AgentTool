@@ -1,10 +1,30 @@
 import { showPhase } from './show-phase.js';
 
 // The room owns the choreography clock. Each browser prepares and seeks its own media.
-export function createShowPlayer(audio, { now, reportReady }) {
+export function createShowPlayer(audio, { now, reportReady, performerReady = () => true }) {
   let current = null;
+  function endWarmup(run) {
+    if (!run.warmup) return;
+    audio.pause();
+    audio.muted = run.warmup.muted;
+    run.warmup = null;
+  }
+
+  // Some mobile browsers suspend preload at metadata until play() is called.
+  // Keep this attempt silent and separate from the actual stage playback.
+  function warmup(run) {
+    const attempt = run.warmup = { muted: audio.muted };
+    audio.muted = true;
+    audio.play().catch(error => {
+      if (current !== run || run.warmup !== attempt) return;
+      endWarmup(run);
+      run.error = error.name === 'NotAllowedError' ? 'permission' : 'media';
+    });
+  }
+
   function stop() {
     if (!current) return;
+    endWarmup(current);
     current = null;
     audio.onloadedmetadata = audio.oncanplay = audio.onseeked = audio.onerror = null;
     audio.pause();
@@ -18,30 +38,50 @@ export function createShowPlayer(audio, { now, reportReady }) {
       playing: Boolean(run?.playing && !audio.paused && audio.readyState >= 3 && !audio.seeking) });
   }
 
+  function prepare(run, time, cue) {
+    const buffered = audio.readyState >= 3 && !audio.seeking;
+    if (buffered) {
+      endWarmup(run);
+      // A rejected warmup need not block a download that completed on its own.
+      if (run.error === 'permission') run.error = null;
+    }
+    if (run.error === 'media' || run.error === 'permission') return false;
+    const elapsed = time - run.loadedAt;
+    if (!buffered && !run.warmup && audio.networkState === 1 && elapsed >= 1500) warmup(run);
+    // A slow connection can still recover without losing its buffered data.
+    run.error = elapsed >= 6000 ? 'stalled' : null;
+    if (audio.readyState < 1 || audio.seeking) return false;
+    run.startPosition ??= cue;
+    // A metadata-time seek can be clamped to zero before the range is available.
+    const drift = Math.abs(audio.currentTime - run.startPosition);
+    if (drift > (run.nextSeek == null ? 0.05 : 0.4)) {
+      if (run.nextSeek == null || time >= run.nextSeek) {
+        run.nextSeek = time + 1000;
+        audio.currentTime = run.startPosition;
+      }
+      return false;
+    }
+    if (!buffered) return false;
+    run.error = null;
+    return performerReady(run.segment.companionId);
+  }
+
   function sync(run, time) {
     if (current !== run) return;
     const segment = run.segment;
     let state = phaseAt(segment, time);
     if (state.skipped || ['exit-stage', 'ended'].includes(state.phase)) {
+      endWarmup(run);
       if (!audio.paused) audio.pause();
       return;
     }
-    if (run.error || audio.readyState < 1) return;
     const cue = (segment.audioOffsetMs || 0) / 1000;
-    if (!run.positioned) {
-      run.positioned = true;
-      run.startPosition = cue + (run.joinedMidDance ? state.danceElapsedMs / 1000 : 0);
-      if (Math.abs(audio.currentTime - run.startPosition) > 0.05) {
-        audio.currentTime = run.startPosition;
-        return;
-      }
-    }
-    if (audio.seeking || audio.readyState < 3) return;
     if (run.readyAt == null) {
-      if (Math.abs(audio.currentTime - run.startPosition) > 0.4) return;
+      if (!prepare(run, time, cue + (run.joinedMidDance ? state.danceElapsedMs / 1000 : 0))) return;
       run.readyAt = time;
       state = phaseAt(segment, time);
     }
+    if (run.error || audio.seeking || audio.readyState < 3) return;
     if (state.pending) {
       if (run.reporting || time < run.nextReport) return;
       run.reporting = true;
@@ -67,10 +107,14 @@ export function createShowPlayer(audio, { now, reportReady }) {
     if (!segment || segment.skipped) { stop(); return; }
     if (current?.showId !== showId || current.segment.trackId !== segment.trackId) {
       stop();
-      const run = current = { showId, segment, readyAt: null, nextReport: 0,
+      const run = current = { showId, segment, readyAt: null, nextReport: 0, loadedAt: time,
         joinedMidDance: showPhase(segment, time).phase === 'dance' };
       audio.onloadedmetadata = audio.oncanplay = audio.onseeked = () => sync(run, now());
-      audio.onerror = () => { if (current === run) run.error = 'media'; };
+      audio.onerror = () => {
+        if (current !== run) return;
+        endWarmup(run);
+        run.error = 'media';
+      };
       audio.src = segment.audioAsset;
       audio.load();
     }
@@ -81,13 +125,17 @@ export function createShowPlayer(audio, { now, reportReady }) {
   function retry() {
     const run = current;
     if (!run?.error) return;
-    const reload = run.error === 'media';
+    const reload = run.error === 'media' || run.error === 'stalled';
     run.error = null;
     if (reload) {
+      endWarmup(run);
       run.readyAt = null;
-      run.positioned = run.playing = false;
+      run.startPosition = run.nextSeek = null;
+      run.playing = false;
+      run.loadedAt = now();
       audio.load();
-    } else sync(run, now());
+    } else if (run.readyAt == null && audio.readyState < 3) warmup(run);
+    else sync(run, now());
   }
   // Older view consumers use danceAt for the local walk destination until playback begins.
   function view(segment, time) {

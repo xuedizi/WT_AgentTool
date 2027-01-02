@@ -3,7 +3,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseGLB} from './glb-tools.mjs';
 import {COMPANION_PROFILES} from '../src/companion-profiles.js';
-import {validateAssets} from '../src/scene-assets.js';
+import {readRuntimeManifest} from './public-assets.mjs';
 const need=(value,message)=>{if(!value)throw Error(message);};
 export function imageDimensions(bytes,mime){
  const b=Buffer.from(bytes),text=(a,n)=>b.toString('ascii',a,a+n);let width,height;
@@ -58,16 +58,17 @@ export function inspectCharacterGLB(bytes){
 }
 export async function auditCompanions({root=process.cwd()}={}){
  let manifest={version:1,characters:{}};
- try{manifest=validateAssets(JSON.parse(await readFile(resolve(root,'assets/scene.json'),'utf8')));}catch(error){if(error.code!=='ENOENT')throw error;}
+ try{manifest=await readRuntimeManifest(root);}catch(error){if(error.code!=='ENOENT')throw error;}
  const characters=[];
  for(const profile of COMPANION_PROFILES){
+  if(manifest.standins?.includes(profile.id))continue;
   const definition=manifest.characters?.[profile.id],entry={id:profile.id,name:profile.name,status:'pending'};characters.push(entry);
   if(!definition){entry.reason='尚未配置真实 GLB；继续显示现有替身';continue;}
   entry.url=definition.url;
   try{Object.assign(entry,inspectCharacterGLB(await readFile(resolve(root,definition.url))));entry.status=entry.problems.length?'failed':'technical-pass';}
   catch(error){entry.status='failed';entry.reason=error.code==='ENOENT'?'清单引用的模型文件不存在':error.message;}
  }
- return {version:1,ready:characters.every(c=>c.status==='technical-pass'),scope:'文件结构与贴图头尺寸预算检查；不包含完整图片解码、视觉效果、动作或微信性能验收',characters};
+ return {version:1,standins:manifest.standins??[],ready:characters.length>0&&characters.every(c=>c.status==='technical-pass'),scope:'文件结构与贴图头尺寸预算检查；不包含完整图片解码、视觉效果、动作或微信性能验收',characters};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  try{const report=await auditCompanions();console.log(JSON.stringify(report,null,2));if(!report.ready)process.exitCode=1;}

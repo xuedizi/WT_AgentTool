@@ -1,6 +1,8 @@
+import { aiEntries } from '../src/aigirl.js';
 import { scoreCup, isLegalBid } from '../src/games/packages/dice067/rules.js';
 
 const styles = {
+  ...Object.fromEntries(aiEntries.map(([id,{open,risk}])=>[id,{open,risk}])),
   luna: { open: 0.62, risk: 0.03 },
   iris: { open: 0.78, risk: 0.3 },
   coco: { open: 0.45, risk: 0.08 },

@@ -316,3 +316,168 @@ test('四人介绍站位互不重叠，贝贝能自我介绍、摇骰和轮舞',
   assert.equal(dancer.action, 'dance');
   assert.ok([...dancer.position, dancer.angle, dancer.actionTime].every(Number.isFinite));
 });
+
+test('贝贝独舞和轮舞按全房进度分次拉下原吊带裙，迟到不重播，跳段和双人舞不触发', () => {
+  const self = {...members[0],companionId:'beibei'};
+  const segment = {companionId:'beibei',startsAt:10000,kioskAt:12800,walkAt:14000,
+    danceAt:15800,durationMs:24000,endsAt:41000,bpm:120};
+  const show = {id:'dress',solo:true,segments:[segment]};
+  const snap = {...room,self,members:[self,members[1]],show};
+  const pose = (ms, viewer=self) => sceneFrame({...snap,self:viewer},segment.danceAt+ms)
+    .people.find(p=>p.id==='beibei').dressMotion;
+  assert.equal(pose(-2500),undefined);
+  assert.equal(pose(-100),undefined);
+  const cues = [0,7000,11000,15000,18500].map(ms=>pose(ms));
+  assert.ok(cues[1].left<cues[1].right);
+  assert.ok(cues[2].right<cues[1].right);
+  for(let i=1;i<cues.length;i++)
+    assert.ok(cues[i].left+cues[i].right<cues[i-1].left+cues[i-1].right);
+  assert.equal(pose(23000).off,true);
+  assert.equal(pose(24500),undefined);
+  show.solo=false;
+  assert.deepEqual(pose(15000,members[1]),cues[3]);
+  show.partnerId=members[1].memberId;
+  assert.equal(pose(7000),undefined);
+  delete show.partnerId;
+  segment.skipped=true;
+  assert.equal(pose(7000),undefined);
+});
+
+test('跨席点舞时原裙飞向贝贝绑定的顾客，十席的投掷、接触和续舞均按房间时间定位',async()=>{
+  const {changleLayout}=await import('../src/scene-layout.js');
+  const seg={companionId:'beibei',startsAt:10000,kioskAt:12800,walkAt:14000,
+    danceAt:15800,durationMs:31000,endsAt:48000,bpm:120};
+  for (let slot=1;slot<=10;slot++) {
+    const owner={...members[0],companionId:'beibei',slot};
+    const requester={...members[1],slot:11-slot};
+    const show={id:'cast',solo:slot%2===1,facingSlot:requester.slot,segments:[seg]};
+    const snap={...room,members:[owner,requester],show,sofa:{id:'sofa',startsAt:2000}};
+    const frame=(ms,self=owner)=>sceneFrame({...snap,self},seg.danceAt+ms,null,undefined,changleLayout);
+    const dancer=f=>f.people.find(p=>p.id==='beibei');
+    const toss=f=>dancer(f).dressMotion.toss;
+    const mid=frame(20880);
+    assert.deepEqual(toss(mid),toss(frame(20880,requester)));
+    assert.equal(toss(mid).ownerId,'member-'+owner.memberId);
+    assert.ok(Math.abs(toss(mid).progress-.5)<1e-6 && toss(mid).point[1]>2.6);
+    const landed=frame(22000), target=landed.people.find(p=>p.id===toss(landed).ownerId);
+    assert.equal(toss(landed).progress,1);
+    assert.ok(Math.hypot(target.position[0]-landed.target[0],target.position[2]-landed.target[2])<.25);
+    const encore=frame(30000);
+    assert.equal(dancer(encore).action,'dance');
+    assert.equal(toss(encore).shot,undefined);
+    assert.equal(dancer(frame(31000)).dressMotion,undefined);
+    snap.members=[requester];
+    assert.equal(dancer(frame(22000,requester)),undefined);
+  }
+});
+
+test('行车预备安姐和少爷，迎宾准备在座佳丽，轮舞间隙复用报幕人', () => {
+  const self = {memberId:'new', slot:4, journeyAt:1000};
+  const trip = journey => sceneFrame({...room,self:{...self,journey}},3000);
+  assert.equal(trip('taxi').backstage,undefined);
+  assert.deepEqual(trip('driving').backstage.map(p=>p.id),['hostess','waiter']);
+  assert.deepEqual(trip('arrival').backstage.map(p=>p.id),['luna','iris','coco','waiter']);
+  const show = {segments:[{companionId:'iris',startsAt:5000,kioskAt:7800,walkAt:8450,danceAt:10250,bpm:120,endsAt:32000}]};
+  const intro = sceneFrame({...room,show},5500);
+  assert.equal(intro.people.filter(p=>p.id==='hostess').length,1);
+  assert.equal(intro.backstage,undefined);
+  assert.ok(sceneFrame({...room,show},11000).backstage.find(p=>p.id==='hostess').offstage);
+});
+
+test('慢端加载期间保留在座角色请求，等模型可见再切换游戏道具和舞台特写', () => {
+  const loading = state => sceneFrame({...room,...state},11000,null,undefined,undefined,undefined,id=>id!=='iris');
+  const dice = {phase:'rolling',bot:'iris',deadline:70400};
+  assert.equal(loading({dice}).cup,null);
+  assert.ok(sceneFrame({...room,dice},11000).cup);
+  for (const kind of ['bull','king','truth','fingers']) {
+    const party = {round:{kind,players:['iris'],since:10500,deadline:12000}};
+    const frame = loading({party});
+    assert.equal(frame.partyProp,undefined);
+    assert.equal(frame.cup,null);
+    assert.ok(frame.people.some(p=>p.id==='iris'));
+    const active = sceneFrame({...room,party},11000);
+    assert.ok(active.partyProp || active.cup);
+  }
+  const show = {segments:[{companionId:'iris',startsAt:5000,danceAt:7400,bpm:128,endsAt:32000}]};
+  assert.equal(loading({show}).dance,null);
+  assert.ok(loading({show}).people.find(p=>p.id==='iris'));
+  assert.ok(sceneFrame({...room,show},11000).dance);
+});
+
+test('跨席佳丽沿过道往返，只有被点名者与请求人碰杯，介绍或问候不举杯',async()=>{
+  const {changleLayout}=await import('../src/scene-layout.js');
+  const turn={speaker:'iris',memberId:'guest-0',activity:'敬酒',startsAt:9000,meetAt:13800,leaveAt:18300,endsAt:23100};
+  const snap={...room,self:members[0],toast:{id:'visit',turns:[turn],endsAt:turn.endsAt},sofa:{id:'r',startsAt:1200,slot:1}};
+  const frame=time=>sceneFrame(snap,time,undefined,undefined,changleLayout);
+  const find=(time,id)=>frame(time).people.find(p=>p.id===id);
+  assert.equal(find(11000,'iris').walking,true);
+  assert.equal(find(20100,'iris').walking,true);
+  const meet=frame(15900);
+  assert.deepEqual(meet.people.filter(p=>p.toastClink===1).map(p=>p.id).sort(),['iris','member-guest-0']);
+  assert.equal(meet.people.filter(p=>p.id==='iris').length,1);
+  assert.ok(find(15900,'iris').position[0]<0);
+  assert.ok(find(23099,'iris').position[0]>0);
+  turn.activity='自我介绍';
+  assert.ok(find(15900,'iris').active);
+  assert.equal(frame(15900).clinkId,undefined);
+  turn.activity='打招呼';
+  assert.ok(find(14500,'iris').bow>0);
+  assert.equal(frame(15900).clinkId,undefined);
+});
+
+test('游戏中只有参局的佳丽转向发起人，结束后恢复原座方向',async()=>{
+  const {changleLayout}=await import('../src/scene-layout.js');
+  const idle={...room,self:members[0]};
+  const round={players:['guest-0','coco'],deadline:70000,since:10000};
+  const pose=(snap,id)=>sceneFrame(snap,11000,undefined,undefined,changleLayout).people.find(p=>p.id===id);
+  for(const snap of [{...idle,party:{round:{...round,kind:'fingers'}}},{...idle,dice:{...round,bots:['coco'],phase:'rolling'}}]){
+    assert.deepEqual(pose(snap,'coco').position,pose(idle,'coco').position);
+    assert.notEqual(pose(snap,'coco').angle,pose(idle,'coco').angle);
+    assert.equal(pose(snap,'iris').angle,pose(idle,'iris').angle);
+  }
+});
+
+test('双人舞只复用被邀请的顾客模型，舞者同拍、分站、各自回原位',async()=>{
+  const {changleLayout}=await import('../src/scene-layout.js');
+  const seg={companionId:'iris',startsAt:10000,kioskAt:20000,walkAt:21000,danceAt:23000,
+    endsAt:55000,durationMs:23000,bpm:120};
+  const snap={...room,self:members[0],sofa:{id:'r',slot:1,startsAt:2000},
+    show:{id:'duet',partnerId:'guest-2',segments:[seg]}};
+  const frame=now=>sceneFrame(snap,now,undefined,undefined,changleLayout);
+  const person=(now,id)=>frame(now).people.find(p=>p.id===id);
+  const id='member-guest-2';
+  assert.ok(person(14500,id).walking);
+  const dancer=person(24500,'iris'), partner=person(24500,id);
+  assert.equal(frame(24500).people.filter(p=>p.id===id).length,1);
+  assert.equal(partner.action,'dance');
+  assert.equal(partner.choreo.beat,dancer.choreo.beat);
+  assert.ok(partner.position[0]-dancer.position[0]>1.1);
+  assert.equal(person(24500,'coco').seated,true);
+  assert.equal(person(24500,'member-guest-0').seated,true);
+  assert.notEqual(partner.choreo.beat,person(24625,id).choreo.beat);
+  assert.ok(person(50000,id).walking);
+  assert.deepEqual(person(56000,id).position,person(9000,id).position);
+});
+
+test('安姐只到受问者身旁，落座时近景，送酒不抢镜，等待回答时恢复观景', async () => {
+  const {changleLayout} = await import('../src/scene-layout.js');
+  const {guideSeatMs} = await import('../src/lounge-program.js');
+  for (const slot of [1,2,9,10]) {
+    const self = {memberId:'new', journey:'seated', slot, avatarId:'suit', castOffer:{startsAt:10000}};
+    const snap = {roomId:'r', self, members:[self], table:{startsAt:0, endsAt:10000},
+      beerCases:[{slot, startsAt:10650, placedAt:18650, openedAt:21700, endsAt:29950}]};
+    const frame = (time,castVisit) => sceneFrame(snap,time,undefined,undefined,changleLayout,
+      '全厅',undefined,undefined,{castVisit});
+    const visit = {offerAt:10000, start:10000};
+    const hostess = f => f.people.find(p => p.id === 'hostess');
+    assert.equal(hostess(frame(12000)),undefined);
+    assert.ok(hostess(frame(12000,visit)).walking);
+    const close = frame(10000+guideSeatMs+500,visit);
+    assert.ok(hostess(close).seated && hostess(close).active);
+    assert.equal(close.guideView,1);
+    assert.ok(!close.deliveryView && !close.people.some(p => p.id === 'member-new'));
+    assert.ok(frame(25000,visit).viewable);
+    delete self.castOffer;
+    assert.equal(hostess(frame(25000,visit)),undefined);
+  }
+});

@@ -7,6 +7,39 @@ import {openDatabase} from '../server/db.js';
 import {createRoomService} from '../server/api.js';
 import {digest} from '../server/session.js';
 
+test('本席点舞按最新阶段解释冲突，预留后换轮不补跳，下一次新请求可以独舞', t=>{
+  const dir=mkdtempSync(join(tmpdir(),'lounge-dance-'));
+  const path=join(dir,'test.sqlite');
+  const db=openDatabase(path);
+  const service=createRoomService({databasePath:path,now:()=>20000});
+  t.after(()=>{service.close();db.close();rmSync(dir,{recursive:true,force:true});});
+  db.prepare('INSERT INTO rooms(id) VALUES(?)').run('r');
+  db.prepare('INSERT INTO guests VALUES(?,?,?)').run('a','a@example.test','suit');
+  db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(digest('test'),'a',Date.now()+60000);
+  db.prepare('INSERT INTO members(id,room_id,guest_id,slot) VALUES(?,?,?,1)').run('m','r','a');
+  const req={headers:{cookie:'ktv_v2_session=test'}};
+  const people={m:{journey:'seated',companionId:'beibei',chosenAt:100}};
+  const setRoom=state=>db.prepare('INSERT OR REPLACE INTO lounge_state VALUES(?,?,?)')
+    .run('r',JSON.stringify({people,show:null,table:{endsAt:50},...state}),60000);
+  const request=(round='one',speaker='beibei')=>service.reserveAction(req,'r',round,speaker,'dance_solo',{});
+  setRoom({toast:{turns:[{speaker:'hostess'}],endsAt:21000}});
+  assert.equal(request().result.status,'toast_busy');
+  assert.equal(request('one','coco'),undefined);
+  setRoom({sofa:{id:'one',slot:1,startsAt:19000}});
+  assert.equal(request().result.status,'leaving');
+  const ready=id=>setRoom({sofa:{id,slot:1,startsAt:10000}});
+  ready('one');
+  const stale=request();
+  assert.equal(request().result.status,'room_busy');
+  ready('two');
+  assert.throws(()=>stale.execute(),{code:'ROOM_BUSY'});
+  assert.equal(service.snapshot('a','r').show,null);
+  assert.equal(request(),undefined);
+  request('two').execute();
+  assert.equal(service.snapshot('a','r').show.solo,true);
+  assert.equal(request('two').result.status,'stage_busy');
+});
+
 test('a command advances its own room; authorization leaves other rooms to the periodic sweep', t => {
   t.mock.timers.enable({apis:['setInterval']});
   const dir = mkdtempSync(join(tmpdir(),'lounge-scoped-'));
@@ -72,4 +105,31 @@ test('joining a full room reclaims its expired seat before the next tick and lea
   assert.equal(response.members.find(m=>m.memberId===response.self.memberId).slot,8);
   assert.equal(db.prepare('SELECT count(*) n FROM members WHERE room_id=?').get('previous').n,0);
   assert.equal(db.prepare('SELECT count(*) n FROM members WHERE room_id=?').get('other').n,1);
+});
+
+test('选人交接期间最后一个待答席离线立即续播，保席重连不重复敬酒',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'welcome-presence-'));
+  const path=join(dir,'test.sqlite');
+  const db=openDatabase(path);
+  const service=createRoomService({databasePath:path,now:()=>20000});
+  t.after(()=>{service.close();db.close();rmSync(dir,{recursive:true,force:true});});
+  db.prepare("INSERT INTO rooms(id) VALUES('r')").run();
+  for(const [slot,id] of [[1,'a'],[2,'b']]){
+    db.prepare('INSERT INTO guests VALUES(?,?,?)').run(id,id+'@example.test','suit');
+    db.prepare("INSERT INTO members(id,guest_id,room_id,slot) VALUES(?,?,'r',?)").run(id,id,slot);
+  }
+  const people={a:{journey:'seated',companionId:'iris',chosenAt:9000,needsToast:true},
+    b:{journey:'seated',castOffer:{startsAt:12000,expiresAt:31200}}};
+  const state={people,table:{startsAt:0,endsAt:1000},castDeadline:31200,
+    background:{trackId:'crazy-glue',startedAt:1000,pausedAt:3000}};
+  db.prepare("INSERT INTO lounge_state VALUES('r',?,31200)").run(JSON.stringify(state));
+  service.memberOffline('r','b');
+  const before=service.snapshot('a','r');
+  assert.equal(before.background.pausedAt,undefined);
+  assert.equal(before.toast.turns.length,2);
+  service.memberOnline('r','b');
+  const after=service.snapshot('b','r');
+  assert.deepEqual(after.toast,before.toast);
+  assert.equal(after.self.castOffer,undefined);
+  assert.equal(after.members.length,2);
 });

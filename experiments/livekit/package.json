@@ -1,0 +1,10 @@
+{
+  "name": "ktv-livekit-lab",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "livekit-client": "2.26.3",
+    "livekit-server-sdk": "2.20.2",
+    "playwright-core": "1.66.0"
+  }
+}

@@ -51,37 +51,59 @@ export function buildRoom({photo=false,layout=defaultLayout}={}){
   addRoomDetails(g,{photo});return g.data;
 }
 export function buildVenue(){
- const g=new Geometry(),brass='#b39a70',wall='#39313a';
- // Pavement, façade and a visible ground floor entrance.
- g.box(0,-3.4,16,14,.3,10,'#27282e');for(let x=-6;x<7;x++)g.box(x,-3.235,16,.02,.01,9,'#444149');
- g.box(-4.1,-1.1,14.8,3.4,4.3,.3,wall);g.box(4.1,-1.1,14.8,3.4,4.3,.3,wall);g.box(0,1.25,14.8,12,.6,.4,'#211e26');
- g.box(0,.65,14.55,5.8,.75,.2,'#756047');g.box(0,.65,14.4,5.55,.58,.15,'#25212b');
- for(const x of [-2.3,2.3]){g.box(x,-1.1,14.55,.12,4.2,.2,brass);g.box(x,-1.0,15.3,.4,.2,1.4,'#3e3440');}
- // Ground-floor lobby with reception, warm panels, seating and stairs in full view.
- g.box(0,-3.3,10.4,10,.2,8.5,'#48404a');g.box(0,-3.18,10.6,3.2,.035,8,'#6d384a');
- g.box(-5,-1.4,10.5,.2,3.6,8.5,wall);g.box(0,-1.4,6.25,10.2,3.6,.2,wall);
- for(let z=7;z<14.5;z+=.7){g.box(-4.85,-1.3,z,.1,3.1,.055,brass);g.box(-4.7,-.4,z,.15,.65,.2,'#c4a273');}
- g.box(-3.25,-2.55,8,3.1,1.2,1.1,'#4c3945');g.box(-3.25,-1.92,8,3.3,.1,1.2,brass);g.box(-3.25,-1.83,8,.55,.05,.45,'#272734');
- g.roundedBox(-3.5,-2.8,12.6,2.3,.6,1.15,.09,'#5e4253');g.roundedBox(-3.5,-2.25,13,2.3,.75,.3,.08,'#704b5e');
- g.box(5.8,-3.3,11.2,2.4,.2,2.6,'#48404a');
- for(let i=0;i<20;i++){const z=10.8-i*.4,h=-3.2+(i+1)*.16;g.box(7.8,h-.08,z,2,.16,.42,i%2?'#66535b':'#584751');g.box(7.8,h+.012,z-.17,1.95,.018,.025,brass);}
- for(const x of [6.7,8.9])for(let i=0;i<11;i++){const z=11-i*.8,h=-3.2+i*.32;g.box(x,h+.55,z,.05,1.1,.05,brass);}
- // Landing and upstairs corridor connect to the actual lounge door.
- g.box(7.8,-.12,2.4,2.3,.22,1.8,'#4a3b46');g.box(7.8,-.12,-1.2,2.3,.22,8.2,'#493b47');g.box(6.4,-.12,-5,5.2,.22,2.2,'#493b47');
- g.box(9.02,1.8,-1.1,.15,3.8,9.7,wall);g.box(6.55,1.8,-.1,.15,3.8,6.6,wall);g.box(6.3,1.8,-6.13,5.6,3.8,.15,wall);
- for(let z=-5;z<4;z+=2){g.box(8.9,1.9,z,.12,.8,.2,'#dab17b');g.box(7.8,.015,z,1.4,.02,1.95,'#633c4d');}
- for(const x of [5.5,7.5]){g.box(x,2.3,-6,.45,.3,.05,brass);g.box(x,1.4,-6,.8,1.7,.08,'#28242f');}
- g.box(4.15,3.35,-4.5,.65,.23,.06,brass);
- addVenueDetails(g);return g.data;
+ const g=new Geometry(), brass='#b39a70', wall='#39313a', stone='#48404a', ink='#211b26';
+ // The street entrance and reception share a promenade at -3.2 m.
+ g.box(0,-3.32,11.56,13.6,.24,10.6,stone);
+ g.box(0,2.02,14.57,14,3.20,.68,ink);
+ for(const side of [-1,1]){
+  g.box(side*4.5,-1.39,14.57,5,3.62,.68,wall);
+ }
+ g.box(-5,-1.4,10.5,.2,3.6,8.5,wall);
+ g.box(0,-1.4,6.25,10.2,3.6,.2,wall);
+ g.box(0,.45,10.5,10.2,.10,8.5,'#242027');
+
+ // Reception, fluted counter, upholstered bench and low tea table.
+ g.box(-2.62,-2.59,8,3.46,1.1,1.05,ink);
+ for(const [y,w,h,d,color] of [[-3.12,3.4,.05,1.07,'#e4bf85'],[-2.12,3.52,.06,1.1,brass],
+   [-2.06,3.64,.04,1.16,'#e4bf85'],[-1.99,3.7,.11,1.19,stone]])g.box(-2.62,y,8,w,h,d,color);
+ g.box(-2.75,-1.79,8,.54,.29,.06,ink);
+ g.box(-2.75,-1.93,8,.56,.035,.24,brass);
+ g.box(-3.55,-3.06,12.94,2.35,.24,1.08,ink);
+ g.roundedBox(-3.55,-2.82,12.94,2.35,.3,1.08,.1,'#e2c6ab');
+ g.roundedBox(-3.55,-2.5,13.38,2.35,.75,.26,.1,'#e2c6ab');
+ for(const x of [-4.63,-2.47])g.box(x,-2.68,12.94,.18,.57,1.08,'#c29b82');
+ g.cylinder(-3.45,-2.99,11.68,.26,.4,brass,20);
+ g.cylinder(-3.45,-2.76,11.68,.54,.07,stone,24);
+
+ // Keep the stair pitch and landing on the original walking path.
+ g.box(7.9,-3.34,11.61,2.2,.28,1.23,stone);
+ g.box(7.8,-3.34,10.96,2,.28,.1,stone);
+ for(let i=0;i<20;i++){
+  const z=10.8-i*.4,h=-3.2+(i+1)*.16;
+  g.box(7.8,h-.08,z,2.16,.16,.4,stone);
+  g.box(7.8,h-.046,z+.201,2.12,.018,.01,'#ff6111');
+ }
+ for(const x of [6.76,8.84])for(let i=0;i<11;i++){
+  const z=11-i*.8,h=-3.2+i*.32;
+  g.box(x,h+.55,z,.045,1.1,.045,brass);
+ }
+ g.box(7.8,-.12,-.44,2.3,.24,6.88,stone);
+ g.box(6.3,-.12,-4.99,5.6,.24,2.22,stone);
+ g.box(9.02,1.8,-1.1,.15,3.8,9.7,wall);
+ g.box(6.55,1.8,-.1,.15,3.8,6.6,wall);
+ g.box(6.3,1.8,-6.13,5.6,3.8,.15,wall);
+ g.box(7.8,3.67,-1.1,2.4,.10,9.6,'#242027');
+ addVenueDetails(g);
+ return g.data;
 }
 export function drawDoors(g,amount=0,front=0){
  const a=-amount*Math.PI/2,hx=3.58,hz=-4.05;
  g.box(hx+Math.cos(a)*.56,1.5,hz+Math.sin(a)*.56,1.12,3,.12,'#392936',a);
  g.box(hx+Math.cos(a)*.95,1.5,hz+Math.sin(a)*.95+.08,.04,.3,.05,'#d0ad79',a);
  for(const side of [-1,1]){
-  const x=side*(1+front*.7);g.box(x,-1.18,14.7,1.95,4,.035,'#39424a');
-  for(const dx of [-.96,.96])g.box(x+dx,-1.18,14.73,.03,4,.05,'#8c7353');
-  for(const y of [-3.16,.80])g.box(x,y,14.73,1.95,.03,.05,'#8c7353');
-  g.box(x-side*.62,-1.18,14.80,.035,.42,.06,'#b39a70');
+  const x=side*(1+front*.7);g.box(x,-1.4,14.7,1.95,3.6,.035,'#39424a');
+  for(const dx of [-.96,.96])g.box(x+dx,-1.4,14.73,.03,3.6,.05,'#8c7353');
+  for(const y of [-3.16,.36])g.box(x,y,14.73,1.95,.03,.05,'#8c7353');
+  g.box(x-side*.78,-1.58,14.80,.045,1.12,.06,'#b39a70');
  }
 }

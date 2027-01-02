@@ -261,3 +261,52 @@ test('room commands return private acknowledgements and typed errors to the send
   a.send(JSON.stringify({type:'room.command',command:{id:'456',type:'fail'}}));
   assert.deepEqual(await receive(a), {type:'command.error',id:'456',status:409,code:'STALE_ROUND'});
 });
+
+test('增量 ICE 仅双方声明能力时按当前会话转发，剔除伪造及无效字段', {timeout:4000}, async t => {
+  const {connect}=await startRealtime(t);
+  const a=connect('first'), b=connect('second');
+  await Promise.all([receive(a),receive(b)]);
+  const sid='a'.repeat(32), other='b'.repeat(32);
+  const send=(ws,msg)=>ws.send(JSON.stringify(msg));
+  send(a,{type:'voice.join',session:sid,ice:1});
+  await receive(a);
+  const peer=receive(a);
+  const joined=new Promise(resolve=>b.on('message',data=>{
+    const msg=JSON.parse(data);
+    if(msg.type==='voice.peer') resolve(msg);
+  }));
+  send(b,{type:'voice.join',session:other,ice:1});
+  for (const msg of await Promise.all([peer,joined])) assert.equal(msg.ice,1);
+  const changes=[];
+  b.on('message',data=>changes.push(JSON.parse(data).type));
+  send(a,{type:'voice.join',session:sid});
+  assert.equal((await receive(a)).type,'voice.joined');
+  const target={to:'second',fromSession:sid,toSession:other,round:0};
+  const candidate={candidate:'candidate:1 1 UDP 123 127.0.0.1 5000 typ host',sdpMid:'0',sdpMLineIndex:0,usernameFragment:'test'};
+  const trickle={...target,type:'voice.ice',candidate};
+  for(const change of [{toSession:'expired'},{fromSession:'expired'},{round:-1},{round:1.5},
+      {candidate:{...candidate,candidate:'candidate:x\r\nextra'}},{candidate:{...candidate,sdpMLineIndex:-1}},
+      {candidate:{...candidate,candidate:'candidate:'+'x'.repeat(2049)}}]) send(a,{...trickle,...change});
+  send(a,{...trickle,from:'second',candidate:{...candidate,extra:true}});
+  assert.deepEqual(await receive(b),{type:'voice.ice',from:'first',fromSession:sid,toSession:other,round:0,candidate});
+  assert.deepEqual(changes,['voice.ice']);
+  send(b,{type:'voice.restart',fromSession:other,toSession:sid,to:'first',round:0});
+  assert.deepEqual(await receive(a),{type:'voice.restart',from:'second',fromSession:other,toSession:sid,round:0});
+  send(a,{...target,type:'voice.signal',round:1,sdp:{type:'offer',sdp:'restart'}});
+  assert.equal((await receive(b)).round,1);
+});
+
+test('旧成员加入不启用增量 ICE，仍传递完整 SDP', {timeout:3000}, async t=>{
+  const {connect}=await startRealtime(t);
+  const a=connect('first'), b=connect('second');
+  await Promise.all([receive(a),receive(b)]);
+  const sid='a'.repeat(32), other='b'.repeat(32);
+  a.send(JSON.stringify({type:'voice.join',session:sid,ice:1}));
+  await receive(a);
+  b.send(JSON.stringify({type:'voice.join',session:other}));
+  assert.equal((await receive(a)).ice,undefined);
+  const target={fromSession:other,toSession:sid,to:'first'};
+  b.send(JSON.stringify({...target,type:'voice.restart',round:0}));
+  b.send(JSON.stringify({...target,type:'voice.signal',sdp:{type:'offer',sdp:'full'}}));
+  assert.equal((await receive(a)).sdp.sdp,'full');
+});

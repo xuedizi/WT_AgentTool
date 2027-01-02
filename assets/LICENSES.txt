@@ -3,6 +3,8 @@ Copyright (c) 2020 Microsoft
 Source: https://github.com/microsoft/Microsoft-Rocketbox
 GLB conversion: https://huggingface.co/datasets/codepawl/rocketbox-avatars-glb
 Converted by CodePawl. This project is not made or endorsed by Microsoft.
+Hostess: business-female-01. Guest models and rendered outfit portraits:
+suit: business-male-02, casual: male-adult-02, street: male-adult-04.
 Project modifications: offline meshopt decompression, unused morph target removal;
 original procedural sample motion and runtime integration.
 
@@ -121,3 +123,23 @@ Base assets: MakeHuman hm08, MPFB and MakeHuman system assets, CC0 1.0.
 Data Collection AB, Joel Palmius and Jonas Hauquier (2020). Boots by MRT.
 The base asset license does not cover the reference video or likeness.
 The moonrise music cue is synthesized by scripts/art/build_dance_tracks.py.
+
+On-device Mandarin keyword recognition (vendor/)
+pkufool, sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01
+https://www.modelscope.cn/models/pkufool/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01
+Apache License 2.0, see /vendor/kws-LICENSE.txt.
+kws-encoder.onnx (int8), kws-decoder.onnx, kws-joiner.onnx and
+kws-tokens.txt are renamed, unmodified files from the model repository.
+ONNX Runtime Web 1.22.0, Copyright (c) Microsoft Corporation.
+https://github.com/microsoft/onnxruntime/tree/v1.22.0
+See /vendor/ort-LICENSE.txt and /vendor/ort-ThirdPartyNotices.txt.
+
+AiGirl — adult virtual companions (project-supplied)
+Static/girl001–005 → mila, qingtian, xiaotang, ruoxi, ningning
+Ainmation/woman_Ani001–002 → yewu, taotao (including retargeted dances)
+The supplier confirmed the adult designs and authorized project adaptation
+and web distribution to invited room participants. This scope includes the
+processed models and their rendered portraits. No separate redistribution
+or broader use is granted here. The static models use arm geometry adapted
+from yewu. All seven use the project's Girl02 skeleton and common motions.
+Existing notices for those assets still apply.

@@ -24,13 +24,14 @@ bundle="$staging/ktv-demo"
 mkdir -p "$bundle/app/scripts" "$staging/original"
 cp -p package.json package-lock.json CHANGELOG.md "$staging/original/"
 node scripts/release-notes.mjs "$staging"
-npm run verify:assets
+npm run verify:assets -- --require-invited
 npm run build
+node scripts/verify-companion-runtime.mjs --published --delivery
 cp -R dist/. "$bundle/app/"
 cp -R server "$bundle/app/"
 cp scripts/serve.mjs scripts/server-handler.mjs scripts/public-assets.mjs "$bundle/app/scripts/"
 cp deploy/aliyun/Dockerfile "$bundle/app/"
-cp deploy/aliyun/compose.yaml deploy/aliyun/Caddyfile deploy/aliyun/Caddyfile.ip deploy/aliyun/enable-voice.py deploy/aliyun/README.md "$bundle/"
+cp deploy/aliyun/compose.yaml deploy/aliyun/Caddyfile deploy/aliyun/Caddyfile.ip deploy/aliyun/enable-voice.py deploy/aliyun/enable-livekit.py deploy/aliyun/README.md "$bundle/"
 COPYFILE_DISABLE=1 tar -czf "$staging/ktv-demo.tar.gz" --exclude=.DS_Store -C "$staging" ktv-demo
 for file in package.json package-lock.json CHANGELOG.md; do
   if ! cmp -s "$file" "$staging/original/$file"; then

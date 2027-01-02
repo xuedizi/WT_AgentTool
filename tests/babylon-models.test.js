@@ -1,3 +1,4 @@
+import { SceneAssets } from '../src/scene-assets.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BabylonRenderer} from '../src/babylon-renderer.js';
@@ -52,7 +53,6 @@ test('合影在人物已就绪后仍等待环境材质，避免慢网下保存�
 });
 
 test('角色 ID 为 venue 时单独加载角色和场馆，离场只释放角色容器', async () => {
- const {SceneAssets} = await import('../src/scene-assets.js');
  class ModelNode extends Node { getChildMeshes() { return []; } }
  const released = [];
  const assets = new SceneAssets({load:async ({url}) => ({
@@ -71,4 +71,151 @@ test('角色 ID 为 venue 时单独加载角色和场馆，离场只释放角色
  assert.equal(assets.containers.size, 1);
  renderer.destroy();
  assert.deepEqual(released, [character.url,venue.url]);
+});
+
+test('单角色恢复合并同资源请求，不动健康实例，离场后的重试结果不挂载', async () => {
+  let loads = 0, instances = 0, finish, retired = 0;
+  const changes = [];
+  const container = {
+    instantiateModelsToScene() {
+      if (++instances === 2) throw Error('instance error');
+      return { rootNodes: [new Node('model')], animationGroups: [], dispose() {} };
+    },
+    dispose() { retired++; }
+  };
+  const renderer = Object.assign(Object.create(BabylonRenderer.prototype), {
+    B, scene: {}, people: new Map(), onStatus() {}, material: () => ({}),
+    manifest: {characters:{guest:{url:'./assets/guest.glb'}}},
+    onCharacterFailures: keys => changes.push(keys),
+    assets: new SceneAssets({load: async () => {
+      if (++loads % 2) throw Error('offline');
+      return new Promise(resolve => { finish = resolve; });
+    }})
+  });
+  const people = ['a','b'].map(id => ({id, asset:'guest', position:[0,0,0], color:'#aabbcc'}));
+  const draw = (list = people) => renderer.syncPeople({people:list,time:1});
+  const settle = () => Promise.all([...renderer.people.values()].map(item => item.loading));
+  draw();
+  await settle();
+  draw();
+  assert.equal(loads, 1);
+  assert.deepEqual(changes.at(-1), ['guest']);
+  renderer.retryCharacter('guest');
+  renderer.retryCharacter('guest');
+  assert.equal(loads, 2);
+  finish(container);
+  await settle();
+  const first = renderer.people.get('a').model;
+  assert.ok(first);
+  assert.ok(renderer.people.get('b').standin.root.enabled);
+  assert.deepEqual(changes.at(-1), ['guest']);
+  renderer.retryCharacter('guest');
+  await settle();
+  assert.equal(loads, 2);
+  assert.equal(instances, 3);
+  assert.equal(renderer.people.get('a').model, first);
+  assert.deepEqual(changes.at(-1), []);
+  draw([]);
+  draw();
+  await settle();
+  renderer.retryCharacter('guest');
+  const waiting = settle();
+  draw([]);
+  finish(container);
+  await waiting;
+  assert.equal(instances, 3);
+  assert.equal(retired, 2);
+  assert.deepEqual(changes.at(-1), []);
+});
+
+test('场外预备不显示替身或模型，进场复用就绪实例，取消后释放', async () => {
+  let loads = 0, disposed = 0;
+  const renderer = Object.assign(Object.create(BabylonRenderer.prototype), {
+    B, scene:{}, people:new Map(), material:()=>({}), onStatus(){},
+    manifest:{characters:{iris:{url:'./assets/iris.glb'}}},
+    assets:new SceneAssets({load:async () => {
+      loads++;
+      return {
+        instantiateModelsToScene:()=>({rootNodes:[new Node('model')],animationGroups:[],dispose(){}}),
+        dispose(){disposed++;}
+      };
+    }})
+  });
+  const actor = {id:'iris',asset:'iris',color:'#ffffff',position:[0,0,0]};
+  renderer.syncPeople({people:[],backstage:[{...actor,offstage:true}],time:1});
+  const item = renderer.people.get('iris');
+  assert.equal(item.standin.root.enabled,false);
+  await item.loading;
+  assert.ok(item.model);
+  assert.equal(item.anchor.enabled,false);
+  renderer.syncPeople({people:[actor],time:2});
+  assert.equal(item.anchor.enabled,true);
+  assert.equal(item.standin.root.enabled,false);
+  assert.equal(renderer.people.get('iris'),item);
+  assert.equal(loads,1);
+  renderer.syncPeople({people:[],time:3});
+  assert.equal(disposed,1);
+});
+
+test('中途进房初次加载隐藏替身，失败才显示，临时退到场外再返回不提前露出', async () => {
+  let resolve, calls = 0;
+  const renderer = Object.assign(Object.create(BabylonRenderer.prototype), {
+    B, scene:{}, people:new Map(), material:()=>({}), onStatus(){},
+    manifest:{characters:{hostess:{url:'./assets/hostess.glb'}}},
+    assets:{retain(){},get(){ calls++; return new Promise(done => {resolve = done;}); }}
+  });
+  const actor = {id:'hostess',asset:'hostess',color:'#ffffff',position:[0,0,0]};
+  const live = () => renderer.syncPeople({people:[actor],time:1});
+  const park = () => renderer.syncPeople({people:[],backstage:[{...actor,offstage:true,retainOnly:true}],time:1});
+  park();
+  assert.equal(calls,0);
+  live();
+  const item = renderer.people.get('hostess');
+  assert.equal(item.standin.root.enabled,false);
+  park();
+  live();
+  assert.equal(item.standin.root.enabled,false);
+  assert.equal(calls,1);
+  resolve(null);
+  await item.loading;
+  assert.equal(item.standin.root.enabled,true);
+  park();
+  assert.equal(item.standin.root.enabled,false);
+  live();
+  assert.equal(item.standin.root.enabled,true);
+});
+
+test('少爷预载、失败和重试都不创建替身，晚到顾客复用同一实例', async () => {
+  let loads = 0, failures;
+  const renderer = Object.assign(Object.create(BabylonRenderer.prototype), {
+    B, scene:{}, people:new Map(), material:()=>({}), onStatus(){},
+    onCharacterFailures:keys=>{failures=keys;},
+    manifest:{characters:{suit:{url:'./assets/suit.glb'}}},
+    assets:new SceneAssets({load:async()=>{
+      if (++loads === 1) throw Error('offline');
+      return {instantiateModelsToScene:()=>({rootNodes:[],animationGroups:[],dispose(){}}),dispose(){}};
+    }})
+  });
+  const actor = {id:'waiter',asset:'suit',position:[0,0,0]};
+  const park = () => renderer.syncPeople({people:[],backstage:[{...actor,offstage:true}],time:0});
+  const live = () => renderer.syncPeople({people:[actor],time:1});
+  park();
+  const item = renderer.people.get('waiter');
+  assert.equal(item.standin,null);
+  await item.loading;
+  assert.deepEqual(failures,['suit']);
+  live();
+  assert.equal(item.model,undefined);
+  assert.equal(item.standin,null);
+  await renderer.retryCharacter('suit');
+  const model = item.model;
+  assert.ok(model);
+  park();
+  assert.equal(item.anchor.enabled,false);
+  live();
+  assert.equal(item.anchor.enabled,true);
+  assert.equal(renderer.people.get('waiter').model,model);
+  assert.equal(loads,2);
+  renderer.syncPeople({people:[],time:2});
+  assert.ok(model.disposed);
 });

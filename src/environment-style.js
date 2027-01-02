@@ -9,7 +9,7 @@ export function surfaceDefinition(color){
  if(['#2d2830','#24212b','#633c4d'].includes(color))return {kind:'carpet',texture:'carpet',tint:'#ffffff',metallic:0,roughness:.98,normal:'fabric',tiling:[1.25,1.25]};
  if(['#45404b','#3b3540','#383039','#48404a'].includes(color))return {kind:'stone',texture:'stone',tint:color==='#383039'?'#a59b91':'#ffffff',metallic:0,roughness:color==='#383039'?.48:.28,normal:'stone',tiling:[.62,.62],clearCoat:.2};
  if(['#51484a','#67595a'].includes(color))return {kind:'acoustic',metallic:0,roughness:.95,normal:'fabric'};
- if(['#ffe0a0','#e4bf85','#e1c094','#f1d3a0'].includes(color))return {kind:'light',metallic:0,roughness:.5,emission:1.15};
+ if(['#ff1253','#14dab1','#ff6111','#ff922b','#419aff','#ffe0a0','#e4bf85','#e1c094','#f1d3a0'].includes(color))return {kind:'light',metallic:0,roughness:.5,emission:1.15};
  if(['#242027','#302a31'].includes(color))return {kind:'ceiling',metallic:0,roughness:.94};
  if(['#b9c2bd','#39424a'].includes(color))return {kind:'glass',metallic:0,roughness:.14};
  return {kind:'paint',metallic:0,roughness:.8};

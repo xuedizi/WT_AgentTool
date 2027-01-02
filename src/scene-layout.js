@@ -5,7 +5,7 @@ const threshold = [3.83, 0, -3.16];
 
 export const defaultLayout = {
   entrance: [4.15, 0, -4.95], threshold,
-  arrivalRoute: [...ARRIVAL_ROUTE.slice(0, -2), threshold, ARRIVAL_ROUTE.at(-1)], entryAisle: [2.65, 0, -1.45],
+  arrivalRoute: [...ARRIVAL_ROUTE.slice(0, -2), threshold, ARRIVAL_ROUTE[ARRIVAL_ROUTE.length - 1]], entryAisle: [2.65, 0, -1.45],
   stage: [0, 0, -1.85], consolePerformer: [-4.18, 0, -2.23],
   consoleScreen: [-4.43, 1.34, -2.85], consoleAisle: [-2.75, 0, -1.76],
   lineup: LINEUP, seats: LOUNGE_SEATS, tableFocus: [0, 1.02, 0.58],
@@ -25,11 +25,24 @@ export function validateLayout(layout) {
     if (key === 'seats') valid = Array.isArray(value) && value.length === ROOM_CAPACITY && value.every(seat);
     else if (key === 'lineup') valid = points(value) && value.length === LINEUP.length;
     else if (key === 'arrivalRoute') valid = points(value) && value.length >= 4;
-    else if (!Object.hasOwn(defaultLayout, key)) valid = false;
+    else if (!Object.prototype.hasOwnProperty.call(defaultLayout, key)) valid = false;
     else if (typeof defaultLayout[key] === 'number') valid = Number.isFinite(value);
     else valid = vector(value, 3);
     if (!valid) throw Error('场景布局字段无效：' + key);
   }
+}
+
+// Use the full canvas aspect to distinguish portrait phones from the narrow
+// center column between desktop rails. Keep just the table rim in portrait.
+export function choiceFraming(aspect, visibleFraction = 1, compact = visibleFraction === 1) {
+  const portrait = compact && aspect < 1;
+  // Fit the four shoulders across the canvas on phones, between the rails on desktop.
+  // As the vertical field narrows, move back just enough to retain the table lip.
+  const distance = portrait ? 1.805 + 1.56 * Math.max(.36, aspect) : 1.9 + 1.12 * aspect * visibleFraction;
+  return {visibleAspect: aspect * visibleFraction, distance: Math.min(portrait ? 3.13 : 3.08, distance), halfWidth: portrait ? 1.46 * visibleFraction : 1.92,
+    eyeHeight: 1.56, height: portrait ? 1.12 : 1.06,
+    // Leave space for the shoes above the reply bar in a short viewport.
+    stepDrop: Math.min(.16, Math.max(0, (aspect - .56) * .75))};
 }
 
 // The street and stairwell use the original coordinates. The moon gate opens
@@ -49,7 +62,8 @@ export const changleLayout = {
   ...defaultLayout, hall: true, seats: hallSeats,
   entrance: [2.8, 0, 19.8], threshold: [.86, 0, 15.4], entryAisle: [.6, 0, 12.4],
   lineup: [[-1.12, 0, 6], [0, 0, 6], [1.12, 0, 6]],
-  stage: [0, .93, -12.78], consoleScreen: [-4.81, 1.34, -9.29],
+  // Floor level midway between the first and last sofa pairs (z = 10.22 and -6.30).
+  stage: [0, 0, 1.96], consoleScreen: [-4.81, 1.34, -9.29],
   consolePerformer: [-4.55, 0, -8.67], consoleAisle: [-1.75, 0, -8.76],
   tableFocus: [0, 3.7, -13.8],
   tray: [-3.22, .81, 12.86]

@@ -20,7 +20,7 @@ function add(parent, tag, className, text) {
   return el;
 }
 
-function die(parent, face, className = '') {
+export function die(parent, face, className = '') {
   const tile = add(parent, 'span', 'die ' + className);
   tile.setAttribute('role', 'img');
   tile.setAttribute('aria-label', face + '点');
@@ -84,7 +84,7 @@ export function renderDicePanel(container, snapshot, send, { resultOnly = false 
   const d = snapshot.dice,
     self = snapshot.self;
   if (!d || self.journey !== 'seated') return;
-  const last = d.publicBids?.at(-1);
+  const last = d.publicBids?.[d.publicBids.length - 1];
   const draftKey = JSON.stringify([d.roundId, self.memberId, d.publicBids?.length]);
   const state =
     previous?.key === draftKey
@@ -253,7 +253,7 @@ export function renderDicePanel(container, snapshot, send, { resultOnly = false 
       () => ({ players: candidates.filter(selected) }), true);
     const refresh = () => {
       const count = candidates.filter(selected).length;
-      legend.textContent = '本局参与者 · 已选 ' + count + ' 人（至少 2 人）';
+      legend.textContent = count < 2 ? '至少选择 2 人' : '已选 ' + count + ' 人';
       start.disabled = count < 2;
     };
     for (const [index, id] of candidates.entries()) {

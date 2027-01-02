@@ -149,6 +149,7 @@ for (const [path, replaceRoomId] of [
     const result = await submitEntry({
       path,
       replaceRoomId,
+      displayTitle: '林总',
       storage,
       key: 'key',
       reconcile: async () => {
@@ -158,6 +159,7 @@ for (const [path, replaceRoomId] of [
         assert.equal(p, path);
         assert.equal(m, 'POST');
         assert.equal(body.replaceRoomId, replaceRoomId);
+        assert.equal(body.displayTitle, '林总');
         calls.push(body.requestId);
         if (calls.length === 1) throw Object.assign(new Error(), { code: 'NOT_MEMBER', status: 403 });
         assert.ok(reconciled);

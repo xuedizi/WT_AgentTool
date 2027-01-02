@@ -1,0 +1,29 @@
+{
+  "upstream": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2020 Microsoft",
+  "changes": "Meshopt decompression and removal of unused morph targets. Runtime motion and outfit previews authored locally.",
+  "guests": {
+    "suit": {
+      "source": "https://huggingface.co/datasets/codepawl/rocketbox-avatars-glb/resolve/0df5f539f8a243eca03e3eff5ef0e0297059e381/objects/business-male-02/business-male-02.glb",
+      "sourceSHA256": "8ebde195e6208e6145fea93d23a68bb203c862e5ea242cd1b40103b244cb4988",
+      "file": "assets/characters/suit.glb",
+      "outputSHA256": "809eae34ba8662fa83dbffb32ae70e33c1905b4a1ac841d3a026646dd27e6fce",
+      "bytes": 1807424
+    },
+    "casual": {
+      "source": "https://huggingface.co/datasets/codepawl/rocketbox-avatars-glb/resolve/0df5f539f8a243eca03e3eff5ef0e0297059e381/objects/male-adult-02/male-adult-02.glb",
+      "sourceSHA256": "5e301ecbe04761e7b1426dc2045c99240666afc4f6f3af5f53b4ab9222234f6f",
+      "file": "assets/characters/casual.glb",
+      "outputSHA256": "031850c626589017d396676e88f46112968bc483ebb1ad849966b47f40acdcb9",
+      "bytes": 2184544
+    },
+    "street": {
+      "source": "https://huggingface.co/datasets/codepawl/rocketbox-avatars-glb/resolve/0df5f539f8a243eca03e3eff5ef0e0297059e381/objects/male-adult-04/male-adult-04.glb",
+      "sourceSHA256": "d00258ade6fbc41ad269471b16f313b8b47a7d474b4c8b6fbb426134e306b564",
+      "file": "assets/characters/street.glb",
+      "outputSHA256": "9c09dc39720dfa6c3bfc943082e4a2819388d79c5b8b43f5a45d0e862d7bf3c6",
+      "bytes": 2865748
+    }
+  }
+}

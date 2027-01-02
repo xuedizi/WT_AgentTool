@@ -111,7 +111,7 @@ export function createRoomClient(roomId, onChange, onStatus, onLost, options = {
     ws.onopen = () => {
       if (!current()) return;
       transport = message => {
-        if (!open()) return false;
+        if (!open() || (message.type === 'chat.audio' && ws.bufferedAmount > 48000)) return false;
         ws.send(JSON.stringify(message));
         return true;
       };
@@ -127,6 +127,7 @@ export function createRoomClient(roomId, onChange, onStatus, onLost, options = {
         return;
       }
       if (typeof data?.type !== 'string') return;
+      if (data.type.startsWith('chat.')) return options.onChat?.(data);
       if (data.type.startsWith('voice.')) return options.onSignal?.(data);
       if (data.type === 'command.ack' || data.type === 'command.error') return reply(data);
       if (data.type !== 'room.changed' || !valid(data.snapshot)) return;
@@ -185,7 +186,7 @@ export function watchRoom(initial, onChange, onStatus, onLost, options = {}) {
 
 // A receipt can outlive its membership. The server returns NOT_MEMBER only
 // after locating that receipt. Re-read identity before starting a new operation.
-export async function submitEntry({ path, storage, key, replaceRoomId, reconcile, request = api }) {
+export async function submitEntry({ path, storage, key, replaceRoomId, displayTitle, reconcile, request = api }) {
   function submit() {
     let id = storage.getItem(key);
     if (!id) {
@@ -194,7 +195,7 @@ export async function submitEntry({ path, storage, key, replaceRoomId, reconcile
       ).join('');
       storage.setItem(key, id);
     }
-    return request(path, 'POST', { requestId: id, replaceRoomId });
+    return request(path, 'POST', { requestId: id, replaceRoomId, displayTitle });
   }
   let snapshot;
   try {

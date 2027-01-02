@@ -18,3 +18,42 @@ data/v2/
 
 # Keep the lightweight tour video in Git
 /changle-weiyang/今夜有约-3D导览.mp4
+
+# Private server-side media configuration
+.ktv-livekit/
+.ktv-turn/
+
+/work/load-bench/
+
+# Local QA, prototypes and caches
+/output/
+/work/qa-*/
+/work/*试听/
+__pycache__/
+*.pyc
+
+# Invited-only AiGirl sources, models and portraits
+/AiGirl/
+/art-sources/AiGirl/
+/art-sources/aigirl/
+/assets/characters/mila.glb
+/assets/characters/mila-v*.glb*
+/assets/portraits/mila.png
+/assets/characters/qingtian.glb
+/assets/characters/qingtian-v*.glb*
+/assets/portraits/qingtian.png
+/assets/characters/xiaotang.glb
+/assets/characters/xiaotang-v*.glb*
+/assets/portraits/xiaotang.png
+/assets/characters/ruoxi.glb
+/assets/characters/ruoxi-v*.glb*
+/assets/portraits/ruoxi.png
+/assets/characters/ningning.glb
+/assets/characters/ningning-v*.glb*
+/assets/portraits/ningning.png
+/assets/characters/yewu.glb
+/assets/characters/yewu-v*.glb*
+/assets/portraits/yewu.png
+/assets/characters/taotao.glb
+/assets/characters/taotao-v*.glb*
+/assets/portraits/taotao.png

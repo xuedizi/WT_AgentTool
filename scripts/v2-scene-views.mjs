@@ -49,6 +49,10 @@ try {
     const show = { id: 'evening', segments: [{
       companionId: 'iris', startsAt: 0, danceAt: 2400, endsAt: 28000, bpm: 120, title: '今夜有约'
     }] };
+    const {welcomeTable} = await import('/src/lounge-program.js');
+    const service = {...room, table:welcomeTable(0),
+      beerCases:[{slot:1,startsAt:16150,placedAt:24150,openedAt:27200,servedAt:31400,endsAt:39650}]};
+    const serve = ms => sceneFrame(service,ms,'全厅');
     const frames = {
       street: [
         ['候车', ride('taxi', 0)], ['行车中点', ride('driving', 3700)], ['到店门口', ride('driving', 6000)]
@@ -61,7 +65,9 @@ try {
       lounge: [
         ...(layout.hall ? [['全厅', sceneFrame(room, 6000, '全厅')], ['月洞', sceneFrame(room, 6000, '月洞')]] : []),
         ...members.map((self) => ['座位 ' + self.slot, sceneFrame({ ...room, self }, 6000)]),
-        ['送桌', sceneFrame({ ...room, table: { startsAt: 0, placedAt: 3400, endsAt: 5500 } }, 2300)],
+        ['轻放果盘', serve(7000)], ['收手问好', serve(8600)], ['搬箱', serve(22500)],
+        ['开外盖', serve(25200)], ['开内盖', serve(26600)], ['取瓶', serve(28400)],
+        ['开瓶', serve(29800)], ['移走瓶盖', serve(30300)], ['摆上桌', serve(31900)],
         ['佳丽介绍', sceneFrame({ ...room, members: members.map(m => ({ ...m, companionId: null })), presentation }, 6400)],
         ['轮舞', sceneFrame({ ...room, show }, 7400)]
       ]
