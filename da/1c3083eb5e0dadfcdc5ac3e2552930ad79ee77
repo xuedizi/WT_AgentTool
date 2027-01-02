@@ -1,0 +1,543 @@
+.github/workflows/check.yml
+  s_62187bd5891edc::t_f6077c707469c6 18
+.gitignore
+  s_62187bd5891edc::t_69dbfab954e378 21-59
+CHANGELOG.md
+  s_62187bd5891edc::t_eee069fad68e16 3-230
+README.md
+  s_62187bd5891edc::t_ad3a6d44033ea6 5-14,17-25,27-29,33-42,52-53,56-59,64,85-86,88
+art-sources/aigirl.json
+  s_62187bd5891edc::t_bdc5558cfe6026 1-44
+art-sources/rocketbox/guests.json
+  s_62187bd5891edc::t_8a76887b232f0e 1-29
+assets/LICENSES.txt
+  s_62187bd5891edc::t_03dbfa92b03a0b 6-7,126-145
+assets/README.md
+  s_62187bd5891edc::t_15dd513d285151 3,7-8
+assets/scene.json
+  s_62187bd5891edc::t_52021a08340a6f 5-7,61-88
+deploy/aliyun/README.md
+  s_62187bd5891edc::t_d16932012e6cb7 11-14,69-112
+deploy/aliyun/compose.yaml
+  s_62187bd5891edc::t_65fb787b841a95 10-15
+deploy/aliyun/enable-livekit.py
+  s_62187bd5891edc::t_6f5aa620a9c76e 1-83
+deploy/aliyun/package.sh
+  s_62187bd5891edc::t_4ff06c058b0b93 27,29,34
+deploy/aliyun/receive.py
+  s_62187bd5891edc::t_a08f19be81952c 59-65,73,93,98,156-158,167,169
+docs/02-product/PR-CAST-02-安姐主动邀约与选人续播.md
+  s_62187bd5891edc::t_85ef9098c6c8bf 1-74
+docs/02-product/PR-VOICE-01-包厢连麦与角色对话.md
+  s_62187bd5891edc::t_e8880ddd239095 1-178
+docs/02-product/产品总体需求.md
+  s_62187bd5891edc::t_7c22eb754dbffd 3,11,13-30,46-84
+docs/02-product/点歌与演唱.md
+  s_62187bd5891edc::t_3cff8152247b32 9,13-24,33-36
+docs/02-product/账号.md
+  s_62187bd5891edc::t_dfdbd2ee5d6ba3 7-10,13-16,25-30
+docs/02-product/邀约与演出.md
+  s_62187bd5891edc::t_80f86c26366d7f 5-6,9-80,82-146,150-157,160-161
+docs/03-design/体验与界面.md
+  s_62187bd5891edc::t_e739620e52113a 3-7,15-34,38-42,47-59,61
+docs/04-content/场馆与行为.md
+  s_62187bd5891edc::t_2928adf3af008e 7-14,23-29,31
+docs/04-content/角色与对白.md
+  s_62187bd5891edc::t_81dba9e13078e2 7,14-21,23-55,61-69,71,73
+docs/05-art/美术与音频交付.md
+  s_62187bd5891edc::t_26ca827ae0d789 7,9-57,63-67
+docs/07-architecture/佳丽Agent架构.md
+  s_62187bd5891edc::t_b948e1300a9211 1-96
+docs/07-architecture/在线曲库与包厢播放.md
+  s_62187bd5891edc::t_f27ff291fb44c6 1-120
+docs/07-architecture/实时媒体.md
+  s_62187bd5891edc::t_3ea28cc75968c6 3,5-33,40-53,56-132,134
+docs/07-architecture/总体架构.md
+  s_62187bd5891edc::t_bff9a1efaf47f4 3,23-26,29-30,33-42,48-63
+docs/07-architecture/数据库.md
+  s_62187bd5891edc::t_d14f637902365c 12,21-24,29-30,34-91
+docs/07-architecture/通信协议.md
+  s_62187bd5891edc::t_221187caa73d83 3,5,9,13-14,22-121,135-137,139-146,148,155-258
+docs/08-compliance/安全与治理.md
+  s_62187bd5891edc::t_12bb52ed6073e3 3,12,15-24,40-43
+docs/08-compliance/素材台账.md
+  s_62187bd5891edc::t_33db052cdb8789 7,9-11,15,18-24,27-28,36,86-89
+docs/09-testing/发布验收.md
+  s_62187bd5891edc::t_3e848b4a6a19e6 3-368,372-452,459-460,463-477,479-482,485-490,493-556,564-587,595-759
+docs/10-operations/运行手册.md
+  s_62187bd5891edc::t_ee4567f3a2c08e 13-18,37-58
+docs/README.md
+  s_62187bd5891edc::t_8754db1ea51120 3,35,39-40,57-78
+docs/acceptance/2026-12-17-media-recovery.md
+  s_62187bd5891edc::t_02a5d6cb22426f 1-60
+docs/acceptance/2026-12-17-member-voice.md
+  s_62187bd5891edc::t_701c7d37f6c20a 1-52
+docs/acceptance/2026-12-17-voice-comparison.csv
+  s_62187bd5891edc::t_f3dc89e4f1f8c1 1-16
+docs/acceptance/2026-12-17-voice-comparison.md
+  s_62187bd5891edc::t_5303688443ecbe 1-40
+docs/acceptance/2026-12-17-voice-endurance.json
+  s_62187bd5891edc::t_eba69e5cba03f5 1-2549
+docs/acceptance/2026-12-17-voice-endurance.md
+  s_62187bd5891edc::t_c8a0216dd649d8 1-71
+docs/acceptance/2026-12-17-voice-stress.json
+  s_62187bd5891edc::t_ac79bf1cac128c 1-838
+docs/acceptance/2026-12-17-voice-stress.md
+  s_62187bd5891edc::t_a3cc49e80aefbb 1-71
+docs/acceptance/2026-12-17-voice-transition.json
+  s_62187bd5891edc::t_5e5e503150acca 1-103
+docs/acceptance/2026-12-17-voice-transition.md
+  s_62187bd5891edc::t_836b969ab8441e 1-71
+docs/acceptance/2026-12-25-room-voice-live.md
+  s_62187bd5891edc::t_d109579ebfc534 1-27
+docs/architecture/2026-12-17-vrspace-hubs-livekit.md
+  s_62187bd5891edc::t_0f0e536ffb9d69 1-203
+experiments/livekit/README.md
+  s_62187bd5891edc::t_d19a7dc987c70d 1-98
+experiments/livekit/application.mjs
+  s_62187bd5891edc::t_1d8d6e80232307 1-34
+experiments/livekit/benchmark.mjs
+  s_62187bd5891edc::t_c75b21b601e8c9 1-58
+experiments/livekit/capture-probe.mjs
+  s_62187bd5891edc::t_f47982c8ebc766 1-57
+experiments/livekit/checks.mjs
+  s_62187bd5891edc::t_e83a25a8df78bc 1-88
+experiments/livekit/diagnostics.js
+  s_62187bd5891edc::t_2334f1bc7ff84c 1-38
+experiments/livekit/handoff.mjs
+  s_62187bd5891edc::t_3ed67a472c6b6b 1-114
+experiments/livekit/isolation.mjs
+  s_62187bd5891edc::t_8e482485ee7a06 1-26
+experiments/livekit/package-lock.json
+  s_62187bd5891edc::t_6abd0eb29a1e13 1-199
+experiments/livekit/package.json
+  s_62187bd5891edc::t_a79068c97ece2a 1-10
+experiments/livekit/performance.js
+  s_62187bd5891edc::t_f08fb7b6233ec3 1-94
+experiments/livekit/preflight.mjs
+  s_62187bd5891edc::t_c779e27b68bb5d 1-19
+experiments/livekit/preview.mjs
+  s_62187bd5891edc::t_5c292c2a4534e1 1-2
+experiments/livekit/relay.mjs
+  s_62187bd5891edc::t_9db1b3b49db54c 1-153
+experiments/livekit/server.mjs
+  s_62187bd5891edc::t_a8b28c5605555f 1-87
+experiments/livekit/site.mjs
+  s_62187bd5891edc::t_1f545c384d97fc 1-42
+experiments/livekit/stats.js
+  s_62187bd5891edc::t_cf1c7e64230588 1-75
+experiments/livekit/stress.mjs
+  s_62187bd5891edc::t_66bdbb11a8dc83 1-195
+experiments/livekit/switch-voice.js
+  s_62187bd5891edc::t_4d0d41c199293a 1-72
+experiments/livekit/switch.mjs
+  s_62187bd5891edc::t_309aee50e9177f 1-134
+experiments/livekit/switchboard.js
+  s_62187bd5891edc::t_325d30dd22614f 1-103
+experiments/livekit/visitors.mjs
+  s_62187bd5891edc::t_e277e8eb812962 1-124
+index.html
+  s_62187bd5891edc::t_47f58591c94979 6
+package-lock.json
+  s_62187bd5891edc::t_5be9fe2a27d8c3 3,9,11-12,19-190
+package.json
+  s_62187bd5891edc::t_b41c87586a2d9a 3,21-22,28-29
+scripts/art/aigirl_tailoring.py
+  s_62187bd5891edc::t_ce04a4fca05a71 1-1019
+scripts/art/import_aigirl.py
+  s_62187bd5891edc::t_a16a2b0b7fdc56 1-679
+scripts/art/render-aigirl.mjs
+  s_62187bd5891edc::t_47a1e95c7027b1 1-83
+scripts/art/simplify-aigirl.mjs
+  s_62187bd5891edc::t_f9d711cdea4ffa 1-11
+scripts/audit-characters.mjs
+  s_62187bd5891edc::t_b06ed151229b17 6,61,64,71
+scripts/build.mjs
+  s_62187bd5891edc::t_595a7b402990d9 1,4-5,7-8,26,33-35
+scripts/check.mjs
+  s_62187bd5891edc::t_0308f8c69d46a0 8,16
+scripts/kws-room-fixtures.mjs
+  s_62187bd5891edc::t_4e9f007e65c1c0 1-53
+scripts/model-delivery.mjs
+  s_62187bd5891edc::t_a9c2ff23f84a66 1-92
+scripts/prepare-guests.mjs
+  s_62187bd5891edc::t_a76267db578924 1-36
+scripts/public-assets.mjs
+  s_62187bd5891edc::t_e6bf298de5fe77 1-2,7-8,10,16,21,28,33,37,41-42,50-56,58-73,84-95,97-100,102-127,130,137,139
+scripts/room-voice-fixtures.mjs
+  s_62187bd5891edc::t_3342a626291594 1-23
+scripts/room-voice-live.mjs
+  s_62187bd5891edc::t_d5acfe640fdb8b 1-230
+scripts/serve.mjs
+  s_62187bd5891edc::t_20708aac97be6e 1-3,14-16,18-19,30,32-34,36,39,49
+scripts/server-handler.mjs
+  s_62187bd5891edc::t_45c0b005a2c946 2-3,7-9,27-35,42-51,54-63,70,79-100,103
+scripts/v2-camera-smoke.mjs
+  s_62187bd5891edc::t_b5332d528e09d2 47-48,93-121,127-131,153-200,205,208-211,213,231,245,256,270,285-288,290,297,299-305,308-321,330,333-334,339-376,429,431,436,441,443,474-475,487-491,529-530,539-551
+scripts/v2-cast-smoke.mjs
+  s_62187bd5891edc::t_8c8424711aad9c 1-439
+scripts/v2-experience-smoke.mjs
+  s_62187bd5891edc::t_f995c4e6b7d21d 4,31-40,49-59,62-71,74-80,84-133,136-137,139-153,158,160,163-164,168,172-173,189-195,197,199-203,208,210,222-223,230-237,239,256-258
+scripts/v2-kws-cache-smoke.mjs
+  s_62187bd5891edc::t_63118832eec96c 1-98
+scripts/v2-kws-public-smoke.mjs
+  s_62187bd5891edc::t_d873d5f4a97098 1-83
+scripts/v2-kws-smoke.mjs
+  s_62187bd5891edc::t_c55a1a2ad8d42c 1-191
+scripts/v2-livekit-entry-smoke.mjs
+  s_62187bd5891edc::t_cada59b8c57a3e 1-142
+scripts/v2-load-bench.mjs
+  s_62187bd5891edc::t_21c3532937ee03 1-130
+scripts/v2-offer-smoke.mjs
+  s_62187bd5891edc::t_a7bde68d6e0405 1-337
+scripts/v2-party-smoke.mjs
+  s_62187bd5891edc::t_4bd8fd91d0d134 1-164
+scripts/v2-room-names-smoke.mjs
+  s_62187bd5891edc::t_637a59313e3e40 1-72
+scripts/v2-room-voice-smoke.mjs
+  s_62187bd5891edc::t_db10b911de38fb 1-682
+scripts/v2-scene-views.mjs
+  s_62187bd5891edc::t_3e754103763114 52-55,68-70
+scripts/v2-sofa-webkit-smoke.mjs
+  s_62187bd5891edc::t_794118d952b3a3 1-109
+scripts/v2-song-selection-smoke.mjs
+  s_62187bd5891edc::t_fd887652786f33 50-51,54,57,59-62,64-65,100,161
+scripts/v2-toast-smoke.mjs
+  s_62187bd5891edc::t_6598693e8a5bdd 1-544
+scripts/v2-voice-smoke.mjs
+  s_62187bd5891edc::t_be5250bf2fdf20 10-12,38-42,61-64,78-79,82,84-95,100-133,135-136,164-168,181,185-227,234,249-252,261-267,274-276,278-393,400-402,408,410,424
+scripts/verify-companion-runtime.mjs
+  s_62187bd5891edc::t_105a83dd61ef2e 3,8-9,50-58,61-63,84-92,124,142
+scripts/verify-name-assets.mjs
+  s_62187bd5891edc::t_a92c69acd295ee 1-24
+server/api.js
+  s_62187bd5891edc::t_3378d5e459d427 1-5,8,35-37,44-72,94,116-169,174-176,189,224,244,276-277
+server/bailian.js
+  s_62187bd5891edc::t_db622da92e9475 1-309
+server/companion-actions.js
+  s_62187bd5891edc::t_21022a508844e9 1-144
+server/companion-agent.js
+  s_62187bd5891edc::t_8687e064b270e8 1-90
+server/companion-dialogue.js
+  s_62187bd5891edc::t_3ae87ef6e718b3 1-273
+server/db.js
+  s_62187bd5891edc::t_4a7d21142fe838 41-43
+server/dice-bot.js
+  s_62187bd5891edc::t_21e52bbb3363ec 1,5
+server/experience.js
+  s_62187bd5891edc::t_5ce8135d0539fb 1,4,8,10,12,19-20,22-23,25-29,32,44,46-47,53-55,70-88,90,93-230,241-242,245,251,253,255-297,301-304,309-314,317-326,328-332,338-344,356,358,369-383,385-386,388,390-391,394,398-413,415-420,422-429,432,435,438-444,446-451,456,458-462,468-475,478-480,484-511,513,515-552,555,557,565,568-593,598-607,609,611,621,638-640,643,646
+server/games.js
+  s_62187bd5891edc::t_da9f80a465e8d6 1-47
+server/guest-names.js
+  s_62187bd5891edc::t_f16895379dd18b 1-46
+server/hostess-agent.js
+  s_62187bd5891edc::t_1f049864a1837e 1-122
+server/livekit-handshake.js
+  s_62187bd5891edc::t_35b5a921dc57f1 1-17
+server/livekit.js
+  s_62187bd5891edc::t_aec17998166699 1-105
+server/offer-dialogue.js
+  s_62187bd5891edc::t_b6388e32d1e972 1-20
+server/party-tasks.js
+  s_62187bd5891edc::t_f6a6e8a12229b6 1-68
+server/party.js
+  s_62187bd5891edc::t_5a9d42f25a7ca4 1-219
+server/realtime.js
+  s_62187bd5891edc::t_8b8bca738fd17e 8-25,30,45-48,74,108-109,112,116,119,122-124,128,132,141-149,151,154,156,160-186,227-230,232-233,247-269,289-293,296-297
+server/room-dialogue.js
+  s_62187bd5891edc::t_2c05bec863bf8f 1-218
+server/rooms.js
+  s_62187bd5891edc::t_8b24f00bac6c58 6-7,22,25,37,79-81,94,99-100
+server/show.js
+  s_62187bd5891edc::t_1fab9b211bc5c7 3,9,11,14-16,19,21,27-28,31,86,97
+server/sofa-service.js
+  s_62187bd5891edc::t_b70dc5b1d94b7f 1-329
+server/toast.js
+  s_62187bd5891edc::t_d79f458db5afa6 1-83
+server/voice-sessions.js
+  s_62187bd5891edc::t_224fb74ca3add3 1-109
+src/aigirl.js
+  s_62187bd5891edc::t_46cadc19c372d5 1-110
+src/babylon-avatar.js
+  s_62187bd5891edc::t_b931f69f90eb8e 15-31,35-36,38-54
+src/babylon-renderer.js
+  s_62187bd5891edc::t_f91fc7038ac8b3 1,6,11,13-21,33-34,53-56,61-80,107,112-169,174-178,180-186,188-199,201-202,204-214,219,221-225,231-232,237-243,247,251-267,290-293,306,310,314-321,326,335
+src/babylon-world.js
+  s_62187bd5891edc::t_260e900957b978 17-19,21
+src/background-player.js
+  s_62187bd5891edc::t_9f66f5cbb06fff 5,7-18,22-32,37-39,41-42,45-47,57,59-62,68-70,99-100,109-140,142,154-172,174,179-180
+src/background-timeline.js
+  s_62187bd5891edc::t_076435f3eba2cf 12
+src/changle-hall.js
+  s_62187bd5891edc::t_8f14157d7091a6 35,46-110,121,124-127,147-148,203,216,229-243
+src/character-motion.js
+  s_62187bd5891edc::t_d5d8b844e43ac0 1-319
+src/companion-profiles.js
+  s_62187bd5891edc::t_7fe1e028ec250b 1,8
+src/engine-loader.js
+  s_62187bd5891edc::t_6483ec1c18e6fe 1,3-26,29,39-40,53,55,60,64-72,85,87,98
+src/environment-details.js
+  s_62187bd5891edc::t_01dd25b247138b 58
+src/environment-style.js
+  s_62187bd5891edc::t_d01a2863740bbb 12
+src/games/catalog.js
+  s_62187bd5891edc::t_746755fd7d7bce 1-27
+src/journey.js
+  s_62187bd5891edc::t_e75bb7316eaa66 25
+src/lounge-program.js
+  s_62187bd5891edc::t_0e43847def0329 1,5-33,38-88,90,128,134-156,166,173,177-192
+src/name-assets.js
+  s_62187bd5891edc::t_65bca6c72540b3 1-21
+src/rocketbox-rig.js
+  s_62187bd5891edc::t_2febe7f931cdd6 1-2,5-7,24-36,38-48,51-90,93-166,168
+src/room-client.js
+  s_62187bd5891edc::t_0c79f659a0436d 114,130,189,198
+src/room-roles.js
+  s_62187bd5891edc::t_329371e3d3bd4c 1-15
+src/scene-assets.js
+  s_62187bd5891edc::t_6229c5a8470bd2 6-9,33-93,102-140
+src/scene-layout.js
+  s_62187bd5891edc::t_9e8d2b32533d46 8,28,35-47,65-66
+src/sofa.js
+  s_62187bd5891edc::t_3523a42db4a6a5 1-65
+src/speaker-activity.js
+  s_62187bd5891edc::t_21a6d3a4f7e274 1-56
+src/voice.js
+  s_62187bd5891edc::t_cfef2f91be458a 1-197
+src/world.js
+  s_62187bd5891edc::t_6efad0fa791564 54-97,104-107
+tests/aigirl.test.js
+  s_62187bd5891edc::t_101b1177f8a00c 1-129
+tests/arrival-decor.test.js
+  s_62187bd5891edc::t_72d6db29608ab4 1-64
+tests/authored-animation.test.js
+  s_62187bd5891edc::t_4b20b8271ded11 33,49-60
+tests/babylon-models.test.js
+  s_62187bd5891edc::t_b418f6c07c4506 1,75-221
+tests/background.test.js
+  s_62187bd5891edc::t_23aa6505684fb0 3,27-162
+tests/bailian.test.js
+  s_62187bd5891edc::t_9b51537210ca2e 1-1272
+tests/changle-hall.test.js
+  s_62187bd5891edc::t_b49bde175990c6 4-5,7-9,66,72-76,79-80,88-144,171,174-177,188-808
+tests/character-audit.test.js
+  s_62187bd5891edc::t_e1810130f685b9 28-50
+tests/character-motion.test.js
+  s_62187bd5891edc::t_e2e23362a1b4e1 1-118
+tests/character-rigs.test.js
+  s_62187bd5891edc::t_90a7dbbd60c17b 1-377
+tests/companion-actions.test.js
+  s_62187bd5891edc::t_53dbf84a4ad3d8 1-50
+tests/companion-agent.test.js
+  s_62187bd5891edc::t_f85f268824ef2d 1-185
+tests/companion-models.test.js
+  s_62187bd5891edc::t_46a7771c040ede 11-13,24
+tests/companion-speech.test.js
+  s_62187bd5891edc::t_6c217ae5f99b1a 9-11,28-191
+tests/engine-loader.test.js
+  s_62187bd5891edc::t_cdfec243519a02 20,43,58,70-121
+tests/guest-address.test.js
+  s_62187bd5891edc::t_61b5c4d029ddaa 1-115
+tests/guest-names.test.js
+  s_62187bd5891edc::t_d62942bbd79068 1-78
+tests/hostess-agent.test.js
+  s_62187bd5891edc::t_eb261cccb5f66d 1-61
+tests/livekit-entry.test.js
+  s_62187bd5891edc::t_eed40a54e00ffa 1-159
+tests/livekit.test.js
+  s_62187bd5891edc::t_fbe783ffa60099 1-125
+tests/livekit_deploy_test.py
+  s_62187bd5891edc::t_c0f0ef674d78e4 1-54
+tests/member-voice.test.js
+  s_62187bd5891edc::t_35da292e646434 1-198
+tests/mesh-ice.test.js
+  s_62187bd5891edc::t_a1e103a9f132d3 1-176
+tests/mobile-scene.test.js
+  s_62187bd5891edc::t_8dd7409488f0b7 1-19
+tests/model-delivery.test.js
+  s_62187bd5891edc::t_956253965a50af 1-53
+tests/mvp-experience.test.js
+  s_62187bd5891edc::t_9e58ed127f33cc 9-13,28,81,89,97-102,107,113-114,116,123,128,159,164,192,216-263,272,285,292-319,549-1553
+tests/mvp-realtime.test.js
+  s_62187bd5891edc::t_cb242606b21fc3 264-312
+tests/mvp-room.test.js
+  s_62187bd5891edc::t_9d58f9bf30da75 60-64,68-72,77-80,94-101,104,108-109,120,132,140,143,190,210,229-283
+tests/mvp-scene.test.js
+  s_62187bd5891edc::t_1baeee9070ec9c 319-483
+tests/name-preload.test.js
+  s_62187bd5891edc::t_b9bcebd27281c7 1-101
+tests/name-spotter.test.js
+  s_62187bd5891edc::t_e32fec96bf462a 1-241
+tests/night-street.test.js
+  s_62187bd5891edc::t_164d412ca845de 1-113
+tests/party.test.js
+  s_62187bd5891edc::t_0c36dfc3b0614a 1-127
+tests/public-checkout.test.js
+  s_62187bd5891edc::t_886c75b4a0c204 1-45
+tests/release_space_test.py
+  s_62187bd5891edc::t_cb3216939e59a8 1-35
+tests/room-capacity-migration.test.js
+  s_62187bd5891edc::t_7f22bcd9bc63b1 51
+tests/room-client.test.js
+  s_62187bd5891edc::t_284cc76a8e8406 152,162
+tests/room-dialogue.test.js
+  s_62187bd5891edc::t_02c127e9a6c18a 1-256
+tests/room-names.test.js
+  s_62187bd5891edc::t_28ec3f0581b801 1-190
+tests/room-scheduler.test.js
+  s_62187bd5891edc::t_aea9d19c0ab4f6 10-42,109-135
+tests/scene-assets.test.js
+  s_62187bd5891edc::t_78e9aeff29058f 43-89
+tests/scene-host.test.js
+  s_62187bd5891edc::t_7e150dfbdaeaae 23,25,32,35-160,166,177-179,186,196-197,199-202,208,218-220,239,251-456
+tests/show-player.test.js
+  s_62187bd5891edc::t_8f790d03d5fadd 5,10,162,174-326
+tests/sofa-chat.test.js
+  s_62187bd5891edc::t_97a2679fad8f7b 1-314
+tests/sofa-voice.test.js
+  s_62187bd5891edc::t_6cb21351b304e0 1-646
+tests/sound-check.test.js
+  s_62187bd5891edc::t_4633575d26630d 1-107
+tests/v2-voice-recovery.test.js
+  s_62187bd5891edc::t_d2a4009f3726e3 82-157
+tests/voice-endurance.test.js
+  s_62187bd5891edc::t_8028319fd2d11a 1-63
+tests/voice-entry.test.js
+  s_62187bd5891edc::t_8349e987eebbb4 1-21
+tests/voice-pilot.test.js
+  s_62187bd5891edc::t_6d84143ea8ed50 1-211
+tests/voice-playback.test.js
+  s_62187bd5891edc::t_e0ae37c30ee974 1-63
+tests/voice-stress.test.js
+  s_62187bd5891edc::t_262830629adf76 1-97
+tests/voice-switch.test.js
+  s_62187bd5891edc::t_4b674d01f38cad 1-161
+v2/app.js
+  s_62187bd5891edc::t_46135f5b7f695d 1-3,7-9,26,31-37,39,49,74-131,133-141,143-149,151-170,173-177,179-190,194-195,197-207,211-214,216-218,237,239-277,284,293,299,307,312,323,338-340,342-350,354-357,359-381,390,392,395,417,419,423,426-427,432-434,438,441,446-448,450,462-466,475,485-488
+v2/arrival-decor.js
+  s_62187bd5891edc::t_9f366e9ab622e1 1-249
+v2/arrival-finishes.js
+  s_62187bd5891edc::t_b7a5d9ff3c5f42 1-276
+v2/babylon-adapter.js
+  s_62187bd5891edc::t_178b9157adc1fb 6-29,32-35,37-39,41,43-59,63-65,67,71-83,85,89-90,98-99
+v2/beer-case.js
+  s_62187bd5891edc::t_d3609b88ce4041 1-143
+v2/beibei-dance.js
+  s_62187bd5891edc::t_6b05f358d2b08d 1-391
+v2/city-taxi.js
+  s_62187bd5891edc::t_724187dea55eca 1-114
+v2/companion-speech.js
+  s_62187bd5891edc::t_39577537483fa8 1-9,13-66,70,72-84,87-91,95-96,104,106,117-149,151,155-183,185,198
+v2/dice.css
+  s_62187bd5891edc::t_20b0f37824b440 12,19-20,28,77,92,95,206-208,222,332,340,353-356,367,383,390-391,399-517
+v2/dice.js
+  s_62187bd5891edc::t_b759b0fb4a89f6 23,87,256
+v2/dress-toss.js
+  s_62187bd5891edc::t_c4e92817c69c82 1-119
+v2/duet-motion.js
+  s_62187bd5891edc::t_2138114f20a31f 1-133
+v2/guest-address.js
+  s_62187bd5891edc::t_a8b79b59ed8d4b 1-84
+v2/hostess-wake.js
+  s_62187bd5891edc::t_90f44d0935926b 1-175
+v2/livekit-voice.js
+  s_62187bd5891edc::t_6ee71648fc664e 1-249
+v2/lounge-icons.js
+  s_62187bd5891edc::t_bf82876be60e48 1-41
+v2/lounge.js
+  s_62187bd5891edc::t_1428053897c264 1-4,9-10,13,15-16,18,25-27,39,47-51,56,61-66,68-69,75-76,78,81,85-89,91,98-100,102-104,106-115,117,121-123,126-228,231-232,234-242,244-246,256-269,271-283,289-293,295-314,322-324,330,339,341,353,355-358,362-369,371-373,379-382,385-390,393,396-406,410,412-432,434-451,456,475-491,495-670,675,677-681,683-686,689,692-695,697-717,724,726-728,731,733-761,763-768,778-801,807,811-817,823-826,829-861,863-864,866-907,909-927,929-939,943,946,948-953,955,959-969,975-976,978-983,986-1010,1012,1014-1022,1024-1029,1031-1032,1035-1040,1067,1075-1076,1083-1084,1086-1087,1089,1092-1098,1100
+v2/member-list.js
+  s_62187bd5891edc::t_77a65f9926f15e 1-126
+v2/mesh-ice.js
+  s_62187bd5891edc::t_5c2c2348fb0524 1-97
+v2/mesh-voice.js
+  s_62187bd5891edc::t_42975ed47ed9d1 1-224
+v2/name-features.js
+  s_62187bd5891edc::t_37447b6cd873f4 1-79
+v2/name-spotter.js
+  s_62187bd5891edc::t_f7e90bf7e02778 1-98
+v2/name-worker.js
+  s_62187bd5891edc::t_3b3613324fc683 1-213
+v2/night-street.js
+  s_62187bd5891edc::t_03d0814b22fff6 1-275
+v2/offer-voice.js
+  s_62187bd5891edc::t_aa933622f4fdbb 1-103
+v2/party.js
+  s_62187bd5891edc::t_6fefc29ff4714d 1-298
+v2/portraits.js
+  s_62187bd5891edc::t_4f91f898a9de4e 4-10
+v2/role-names.js
+  s_62187bd5891edc::t_550d14aa649857 1-234
+v2/room-audio.js
+  s_62187bd5891edc::t_12697a426422a4 1-127
+v2/room-voice.js
+  s_62187bd5891edc::t_a9286d26c9e810 1-512
+v2/scene-engine.js
+  s_62187bd5891edc::t_b909d465f91c03 1-66,68-69
+v2/scene-frame.js
+  s_62187bd5891edc::t_7df619afa4bcfd 1-7,10-12,15,32-35,57-62,69,73,84-90,93-96,98,100-106,111-159,161-166,179-181,185-188,192,194-195,197,236-577,580-589,625-628,630-659,662-667,673,682-688,690,692,694-699,722-727,733-747,755,760,764-772,775-778,780-782,784-785,789-790,792-811,813-841,844-846,849-903,905,908,912-917,919,921-928,935,943,946,951-959,961,964-992,996,1009,1013-1025,1033-1037,1041-1059,1061,1065-1067,1071,1095-1116,1125,1127-1139
+v2/scene-props.js
+  s_62187bd5891edc::t_8a63dff4b5709c 1-7,26-32,34-38,40-42,44-62,64-76,78-79,81-103,106-123,125-132,222,233-246,252-259,261-270,283,294-302,304,312,326-328,381-383,386-394,398-426
+v2/scene.js
+  s_62187bd5891edc::t_18d43099846557 1-2,5,7,9-10,22-60,73,81-89,95,98,102-103,116-119,124-126,130,135-136,138-150,157-159,163-165,170-181,188-190,205,212-213,220-236,238-239,241-244,250-261,281-289,308,319-320
+v2/show-phase.js
+  s_62187bd5891edc::t_003c4a4c42d379 63-64,68-69
+v2/show-player.js
+  s_62187bd5891edc::t_7836ae4a130a4c 4,6-24,27,41-68,74,80,84,110,113-117,128,131,133-135,137-138
+v2/sofa-chat.js
+  s_62187bd5891edc::t_45cc6d9b9e6923 1-154
+v2/sofa-mic.js
+  s_62187bd5891edc::t_24d9502a75d598 1-51
+v2/sofa-voice.js
+  s_62187bd5891edc::t_64a2247b104cdc 1-421
+v2/sound-check.js
+  s_62187bd5891edc::t_862059031977e9 1-131
+v2/street-art.js
+  s_62187bd5891edc::t_ba6d6dc1f53c6c 1-336
+v2/style.css
+  s_62187bd5891edc::t_ab208d298b5ca9 6-14,18-19,22,27-29,31,33,39,52,55-56,82-83,87,111,128,130-131,133-134,137,142-153,155,159-160,164-167,177,179-180,185,192,215-216,266,285,289-290,297-299,302,306-307,315,325-338,340-341,343-440,442,449-452,454,458-464,466-469,471-484,487,491,493-496,513,517-534,536,539-546,548,551-562,574,578-583,585-589,591,593-595,597-603,606-613,615-618,620-622,625-632,634-636,638-644,646-664,666,668,670,672-704,706-707,709-710,715-720,723-728,733-735,737-740,742-750,752-759,761-778,780-781,783-794,798-814,816-822,824-877,883,897,900-907,909,923-924,936-963,965-968,972-1054,1056-1070,1072-1073,1075,1077,1079-1132,1134-1184,1187-1374
+v2/table-service.js
+  s_62187bd5891edc::t_2117d1ab4c6eb3 1-272
+v2/toast-motion.js
+  s_62187bd5891edc::t_01f508cc461538 1-122
+v2/voice-entry.js
+  s_62187bd5891edc::t_6411acfdb36c54 1-74
+v2/voice-panel.js
+  s_62187bd5891edc::t_2cb0a562dd32aa 1-162
+v2/voice-transport.js
+  s_62187bd5891edc::t_bb104fd0eea227 1-2
+v2/voice.js
+  s_62187bd5891edc::t_38f144238092a5 1,3,5,12-16,28-30,32-48,51-69,71-77,79-81,84,89,91-98,102-106,109-110,114,120-121,126,134,138-148,150,152,159-161,166,170-189,191-199,203-212,214-218,220-223,226,228-229
+v2/wake-word.js
+  s_62187bd5891edc::t_af258f384a8ca4 1-121
+vendor/README.md
+  s_62187bd5891edc::t_75e0db8a8ba2ec 6-12
+vendor/kws-LICENSE.txt
+  s_62187bd5891edc::t_3628a2f0e19443 1-202
+vendor/kws-tokens.txt
+  s_62187bd5891edc::t_67de129a0853c5 1-227
+vendor/ort-LICENSE.txt
+  s_62187bd5891edc::t_5fb9a282825201 1-21
+vendor/ort-ThirdPartyNotices.txt
+  s_62187bd5891edc::t_012ac5b7846ff2 1-6156
+vendor/ort-wasm-simd-threaded.mjs
+  s_62187bd5891edc::t_914a35e57dc4f1 1-70
+vendor/ort.wasm.min.mjs
+  s_62187bd5891edc::t_44e8a011e63c85 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "da1c3083eb5e0dadfcdc5ac3e2552930ad79ee77",
+  "prompts": {},
+  "sessions": {
+    "s_62187bd5891edc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d3e7-48df-7062-bad5-bc6c01b375b3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "tinkerxi <tinkerxi@tinnove.com.cn>"
+    }
+  }
+}
