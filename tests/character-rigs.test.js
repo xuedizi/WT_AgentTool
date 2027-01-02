@@ -14,7 +14,6 @@ import { SceneAssets } from '../src/scene-assets.js';
 
 import {readRuntimeManifest} from '../scripts/public-assets.mjs';
 const manifest = await readRuntimeManifest('.');
-const publicCopy = Boolean(manifest.standins?.length);
 
 async function loadCast(memberIds=false) {
   const context=vm.createContext({console,setTimeout,clearTimeout,setInterval,clearInterval,
@@ -159,7 +158,7 @@ test('原裙离手后在空中翻转，落到三种顾客模型的肩上，跳�
 test('已安装的场景 GLB 按步幅接地，切换动作不跳回绑定姿势，舞蹈循环无累积偏转',async t=>{
   const {renderer,items,draw}=await loadCast();
   t.after(()=>renderer.destroy());
-  assert.equal(items.length,publicCopy ? 8 : 15);
+  assert.equal(items.length,15);
   for(const item of items) assert.ok(item.mixer?.feet.every(Boolean),item.id);
   const shoes=renderer.people.get('iris').model.getChildMeshes().find(m=>m.getTotalVertices()===37338);
   assert.equal(shoes.getTotalIndices(),164988-96*3);
@@ -214,7 +213,7 @@ test('已安装角色的双人舞交替抬手、搭肩与打开身位，转身�
   const distance=(a,b)=>B.Vector3.Distance(position(a),position(b));
   const knees=m=>m.rig ? ['Bip01 L Calf','Bip01 R Calf'] : m.shortRig ? ['LShin','RShin'] : ['LeftLeg','RightLeg'];
   const companions=activeCompanionIds.filter(id=>manifest.characters[id]);
-  assert.equal(companions.length,publicCopy ? 4 : 11);
+  assert.equal(companions.length,11);
   for(const asset of ['suit','casual','street']) for(const [style,id] of companions.entries()){
     const guestId='member-'+asset;
     const lead=people.get(guestId), follow=people.get(id);
@@ -316,7 +315,7 @@ test('少爷托盘、落箱、取酒、开瓶和摆桌时双脚接地，手跟�
   }
 });
 
-test('静态佳丽的肩部网格连续，入座、行走和抬臂时衣摆不被手臂拉伸', {skip:publicCopy && '公开副本不含受邀模型'}, async t => {
+test('静态佳丽的肩部网格连续，入座、行走和抬臂时衣摆不被手臂拉伸', async t => {
   const {renderer, draw} = await loadCast();
   t.after(()=>renderer.destroy());
   const surfaces = [];

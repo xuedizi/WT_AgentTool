@@ -138,8 +138,10 @@ AiGirl — adult virtual companions (project-supplied)
 Static/girl001–005 → mila, qingtian, xiaotang, ruoxi, ningning
 Ainmation/woman_Ani001–002 → yewu, taotao (including retargeted dances)
 The supplier confirmed the adult designs and authorized project adaptation
-and web distribution to invited room participants. This scope includes the
-processed models and their rendered portraits. No separate redistribution
-or broader use is granted here. The static models use arm geometry adapted
+and web distribution to invited room participants. The project owner also
+confirmed permission to distribute the seven processed GLBs (including
+embedded rigs and motions) and seven rendered PNG portraits in this public
+GitHub repository. This confirmation does not extend to source files,
+reference media or commercial use. The static models use arm geometry adapted
 from yewu. All seven use the project's Girl02 skeleton and common motions.
 Existing notices for those assets still apply.

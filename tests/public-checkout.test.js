@@ -9,7 +9,7 @@ import {handleRequest} from '../scripts/server-handler.mjs';
 
 const ids = aiEntries.map(([id]) => id);
 
-test('公开副本只替换七位受限角色，部分导入和缺少受邀发布素材均报错', async t => {
+test('本地缺少整套素材时只替换七位 AiGirl 角色，部分导入和缺少受邀发布素材均报错', async t => {
   const root = await mkdtemp(join(tmpdir(), 'ktv-public-'));
   t.after(() => rm(root, {recursive:true, force:true}));
   const assets = join(root, 'assets');
@@ -29,17 +29,16 @@ test('公开副本只替换七位受限角色，部分导入和缺少受邀发�
   assert.deepEqual(await readRuntimeManifest(root, {requireInvited:true}), JSON.parse(source));
 });
 
-test('本地服务仅为已安装的角色提供模型与头像', async () => {
+test('干净副本通过本地服务提供全部七组 AiGirl 模型与头像', async () => {
   async function request(url, method='HEAD') {
     const result = {};
     await handleRequest({url,method}, {writeHead(status){result.status=status;},end(body){result.body=body;}});
     return result;
   }
   const manifest = JSON.parse((await request('/assets/scene.json','GET')).body);
-  assert.deepEqual(manifest, await readRuntimeManifest('.'));
+  assert.deepEqual(manifest, await readRuntimeManifest('.', {requireInvited:true}));
   for (const id of ids) {
-    const status = manifest.standins?.includes(id) ? 404 : 200;
-    assert.equal((await request('/assets/characters/'+id+'.glb')).status, status);
-    assert.equal((await request('/assets/portraits/'+id+'.png')).status, status);
+    assert.equal((await request('/assets/characters/'+id+'.glb')).status, 200);
+    assert.equal((await request('/assets/portraits/'+id+'.png')).status, 200);
   }
 });

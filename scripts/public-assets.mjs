@@ -95,13 +95,12 @@ export const v2Files = [
   'toast-motion.js'
 ];
 export const vendorFiles = [...Object.keys(nameAssets), 'babylon-8.0.0.js', 'babylon-loaders-8.0.0.js', 'BABYLON-LICENSE.txt'];
-// The public checkout omits the entire invited-only set. A partial copy
-// indicates an incomplete import, not permission to mask missing files.
+// Local copies may omit the entire AiGirl set. Reject partial imports.
 export async function readRuntimeManifest(root, {requireInvited=false}={}) {
   const manifest = validateAssets(JSON.parse(await readFile(join(root, 'assets/scene.json'), 'utf8')));
   const ids = aiEntries.map(([id]) => id);
   const declared = ids.filter(id => manifest.characters?.[id]);
-  // A scene without AiGirl roles needs no optional files. A built public
+  // A scene without AiGirl roles needs no optional files. A fallback
   // scene records the omitted IDs, so it cannot pass the release check.
   if (!declared.length) {
     if (requireInvited && manifest.standins?.length) throw Error('受邀发布不允许替身清单');

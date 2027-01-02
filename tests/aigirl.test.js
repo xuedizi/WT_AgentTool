@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {parseGLB} from '../scripts/glb-tools.mjs';
-import {readRuntimeManifest,readPublishedModels,publicAsset} from '../scripts/public-assets.mjs';
+import {readPublishedModels,publicAsset} from '../scripts/public-assets.mjs';
 import {COMPANION_PROFILES} from '../src/companion-profiles.js';
 import {aiEntries} from '../src/aigirl.js';
 import {castGroups,introductions,announcementClip} from '../src/lounge-program.js';
@@ -13,9 +13,7 @@ import {companionDialogue} from '../server/companion-dialogue.js';
 import {guideAdvice} from '../v2/guest-address.js';
 import {matchPhones} from '../v2/name-spotter.js';
 
-const invitedOnly = {skip:(await readRuntimeManifest('.')).standins?.length ? '公开副本不含受邀模型与头像' : false};
-
-test('七位成年佳丽的模型、头像与清单一致，原件、参考视频与未录制的语音不分发',invitedOnly,async()=>{
+test('七位成年佳丽的模型、头像与清单一致，原件、参考视频与未录制的语音不分发',async()=>{
   const sources=JSON.parse(await readFile('art-sources/aigirl.json'));
   const manifest=JSON.parse(await readFile('assets/scene.json'));
   const models=await readPublishedModels('.');
@@ -83,7 +81,7 @@ test('档案、选人推荐、语音点名、游戏和节目单覆盖同一份�
   }
 });
 
-test('五人补面沿用原片的反光参数，米拉和晴天的旧衣片不再覆盖腰腹',invitedOnly,async()=>{
+test('五人补面沿用原片的反光参数，米拉和晴天的旧衣片不再覆盖腰腹',async()=>{
   for(const [id] of aiEntries.slice(0,5)){
     const {json,binary}=parseGLB(await readFile('assets/characters/'+id+'.glb'));
     const parts=Object.fromEntries(json.meshes[0].primitives.map(p=>[json.materials[p.material].name,p]));

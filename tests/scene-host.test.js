@@ -438,7 +438,7 @@ test('场馆下载不挡造型上车，提前入座等场馆完成才画室内�
   host.dispose();
 });
 
-test('公开副本的替身就绪后可参加选人，其他角色仍按实际加载状态处理', async t => {
+test('本地缺少整套模型时，替身就绪后可参加选人，其他角色仍按实际加载状态处理', async t => {
   mockSceneHost(t);
   const host = mountScene(new Element(), {
     loadManifest: async () => ({version:1, characters:{}, standins:['mila']}),

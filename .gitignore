@@ -32,28 +32,14 @@ data/v2/
 __pycache__/
 *.pyc
 
-# Invited-only AiGirl sources, models and portraits
+# Private AiGirl source files and generated delivery copies
 /AiGirl/
 /art-sources/AiGirl/
 /art-sources/aigirl/
-/assets/characters/mila.glb
 /assets/characters/mila-v*.glb*
-/assets/portraits/mila.png
-/assets/characters/qingtian.glb
 /assets/characters/qingtian-v*.glb*
-/assets/portraits/qingtian.png
-/assets/characters/xiaotang.glb
 /assets/characters/xiaotang-v*.glb*
-/assets/portraits/xiaotang.png
-/assets/characters/ruoxi.glb
 /assets/characters/ruoxi-v*.glb*
-/assets/portraits/ruoxi.png
-/assets/characters/ningning.glb
 /assets/characters/ningning-v*.glb*
-/assets/portraits/ningning.png
-/assets/characters/yewu.glb
 /assets/characters/yewu-v*.glb*
-/assets/portraits/yewu.png
-/assets/characters/taotao.glb
 /assets/characters/taotao-v*.glb*
-/assets/portraits/taotao.png
