@@ -1,0 +1,45 @@
+.gitignore
+  s_62187bd5891edc::t_ea1dc042ca2c46 35
+README.md
+  s_62187bd5891edc::t_7601f734b1b428 35,37,39
+assets/LICENSES.txt
+  s_62187bd5891edc::t_d76fa8c1b776f0 141-145
+assets/README.md
+  s_62187bd5891edc::t_e34f2fa37e7493 7
+docs/02-product/邀约与演出.md
+  s_62187bd5891edc::t_c1fffbc55c5e19 9
+docs/07-architecture/总体架构.md
+  s_62187bd5891edc::t_c95463a03b8c3e 23
+docs/08-compliance/素材台账.md
+  s_62187bd5891edc::t_6a3011fb6d9704 7,20,22
+docs/09-testing/发布验收.md
+  s_62187bd5891edc::t_54f1925cf5ddb5 7,9
+docs/README.md
+  s_62187bd5891edc::t_c9eb3202008e9e 3
+scripts/public-assets.mjs
+  s_62187bd5891edc::t_b26e0e726eb1dd 98,103
+tests/aigirl.test.js
+  s_62187bd5891edc::t_1aaf6563326be1 6,16,84
+tests/character-rigs.test.js
+  s_62187bd5891edc::t_20fe8a3677e368 161,216,318
+tests/public-checkout.test.js
+  s_62187bd5891edc::t_d6b9f61fc45c46 12,32,39,41-42
+tests/scene-host.test.js
+  s_62187bd5891edc::t_4be47e4724e5ef 441
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "4200fe1aa6efd50257eb50dc348a9b64d99c6a7b",
+  "prompts": {},
+  "sessions": {
+    "s_62187bd5891edc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d3e7-48df-7062-bad5-bc6c01b375b3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "tinkerxi <tinkerxi@tinnove.com.cn>"
+    }
+  }
+}
