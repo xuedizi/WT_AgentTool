@@ -1,6 +1,6 @@
 # 今夜有约 · 线上商务 KTV 文档中心
 
-0.1.43 · [角色模型与头像](../README.md#角色模型与头像) · [运行项目](../README.md) · [版本记录](../CHANGELOG.md) · [三阶段决策](01-strategy/路线图.md) · [文档基线](acceptance/2026-12-13-baseline.md) · [第一阶段复验](acceptance/2026-12-17-media-recovery.md) · [第二阶段复验](acceptance/2026-12-17-member-voice.md) · [第三阶段试点](acceptance/2026-12-17-voice-comparison.md) · [第四阶段压力测试](acceptance/2026-12-17-voice-stress.md) · [第五阶段持续通话](acceptance/2026-12-17-voice-endurance.md) · [第六阶段恢复与切换](acceptance/2026-12-17-voice-transition.md)
+0.1.44 · [角色模型与头像](../README.md#角色模型与头像) · [运行项目](../README.md) · [版本记录](../CHANGELOG.md) · [三阶段决策](01-strategy/路线图.md) · [文档基线](acceptance/2026-12-13-baseline.md) · [第一阶段复验](acceptance/2026-12-17-media-recovery.md) · [第二阶段复验](acceptance/2026-12-17-member-voice.md) · [第三阶段试点](acceptance/2026-12-17-voice-comparison.md) · [第四阶段压力测试](acceptance/2026-12-17-voice-stress.md) · [第五阶段持续通话](acceptance/2026-12-17-voice-endurance.md) · [第六阶段恢复与切换](acceptance/2026-12-17-voice-transition.md)
 
 **当前可以核对的是受邀私人包厢体验，不是完成商业验收的完整演唱平台。** 下面把 48 个主题归并为 25 篇主文档，另有索引、协作指令、计划和证据。编号用于追踪主题，不代表实施顺序。现状指工作区代码；待实测不是通过；提案不是已实现能力或已批准条款。
 

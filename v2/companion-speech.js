@@ -113,6 +113,7 @@ export function createCompanionSpeech() {
         gain.connect(context.destination);
       }
       if (context.state !== 'running') void context.resume().catch(() => {});
+      return context;
     },
     clink(id) {
       // Contact spans several frames. Never replay it after a mute or a late unlock.

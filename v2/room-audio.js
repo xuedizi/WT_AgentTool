@@ -1,3 +1,34 @@
+// Keep playback and recording on the same route while the room owns the mic.
+// A temporary interruption may resume the context, never a sender or a track.
+function keepDuplex(context,track) {
+  let session, previous, released=false;
+  function resume() {
+    if (context.state!=='suspended' && context.state!=='interrupted') return;
+    if (released || document.hidden || track.readyState!=='live' || session?.state==='interrupted') return;
+    void context.resume().catch(()=>{});
+  }
+  try {
+    session=navigator.audioSession;
+    if (session) {
+      previous=session.type;
+      session.type='play-and-record';
+      session.addEventListener('statechange',resume);
+    }
+  } catch { /* Audio Session support is optional. */ }
+  context.addEventListener?.('statechange',resume);
+  track.addEventListener?.('unmute',resume);
+  resume();
+  return ()=>{
+    released=true;
+    context.removeEventListener?.('statechange',resume);
+    track.removeEventListener?.('unmute',resume);
+    try {
+      session?.removeEventListener?.('statechange',resume);
+      if (session?.type==='play-and-record') session.type=previous;
+    } catch { /* The platform may have taken over the route. */ }
+  };
+}
+
 // The media publisher never sees the capture track. Disabling the output
 // also gates existing WebRTC senders and any subsequent replacement sender.
 export function roomInput({context,stream},lost) {
@@ -9,6 +40,7 @@ export function roomInput({context,stream},lost) {
   mic.enabled=false;
   track.enabled=true;
   track.onended=mic.onended=lost;
+  const releaseAudio=keepDuplex(context,track);
   let open=false, closed=false;
   function gate(enabled) {
     if (closed || open===enabled) return;
@@ -53,6 +85,7 @@ export function roomInput({context,stream},lost) {
       source.disconnect();
       mic.stop();
       stream.getTracks().forEach(t=>t.stop());
+      releaseAudio();
     }
   };
 }

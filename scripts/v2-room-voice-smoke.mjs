@@ -130,7 +130,18 @@ async function enter(url,surname,mode,width=1160) {
   const page=await browser.newPage({baseURL,viewport:{width,height:844}});
   page.setDefaultTimeout(14000);
   page.on('pageerror',err=>{errors.push(err.message); console.error(err.message);});
-  if (handsfree || short || dance || live) await page.addInitScript((await import('./room-voice-live.mjs')).installMic);
+  const simulatedRoom=!(handsfree || short || dance || live);
+  if (simulatedRoom || (dance && !live)) await page.addInitScript(()=>{
+    const AudioElement=window.Audio;
+    window.Audio=function(...args) {
+      const audio=new AudioElement(...args);
+      audio.addEventListener('playing',()=>{
+        if (audio.src.includes('/assets/music/')) window.music=audio;
+      });
+      return audio;
+    };
+  });
+  if (!simulatedRoom) await page.addInitScript((await import('./room-voice-live.mjs')).installMic);
   else await page.addInitScript(()=>{
     window.requests=0;
     window.pcs=[];
@@ -186,12 +197,14 @@ async function enter(url,surname,mode,width=1160) {
       }
     };
   });
-  if (short) await page.addInitScript(()=>{
+  if (short || simulatedRoom) await page.addInitScript(()=>{
     const input=AudioContext.prototype.createMediaStreamSource;
     AudioContext.prototype.createMediaStreamSource=function(stream) {
       if(stream.getAudioTracks()[0]===window.mic) window.capture=this;
       return input.call(this,stream);
     };
+  });
+  if (short) await page.addInitScript(()=>{
     // Simulate a browser without on-device speech recognition.
     window.SpeechRecognition=class {};
   });
@@ -345,6 +358,16 @@ async function privateDance(a,b) {
   assert.equal(snap.show?.id,show.id);
   const segment=snap.show.segments[0];
   assert.ok(segment.walkAt && !segment.skipped && snap.serverTime>=segment.danceAt,'solo reached dance phase');
+  if (!live) {
+    await a.waitForFunction(path=>window.music?.src.endsWith(path) && !music.paused && !music.muted &&
+      Math.abs(music.volume-.55*.25)<.001,segment.audioAsset);
+    await state(a,'私聊贝贝');
+    calls[0].frames=0;
+    await a.evaluate(data=>window.say(data),request);
+    await frames(calls[0]);
+    assert.equal(calls.length,1);
+    assert.ok(await b.evaluate(()=>!window.rx.privateAudio && !window.rx.privateText));
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS private dance across toast, one call, one Beibei solo, other seat sees show only');
   if (live) live.report(calls);
@@ -419,6 +442,19 @@ async function simulated(a,b,invite) {
   assert.equal(await b.evaluate(()=>window.requests),0);
   assert.equal(calls.length,0);
   console.log('seated: mic audible to listener, no AI traffic');
+  await command(b,'background.pause');
+  await a.waitForFunction(()=>document.querySelector('[data-pause]').dataset.resume==='true');
+  await command(b,'background.select',{trackId:'warmachine'});
+  await command(b,'background.resume');
+  const musicPlaying=track=>a.waitForFunction(id=>window.music?.src.endsWith('/'+id+'.mp3') &&
+    !music.paused && !music.muted && music.currentTime>0 && Math.abs(music.volume-.045)<.001,track);
+  await musicPlaying('warmachine');
+  await a.evaluate(()=>window.capture.suspend());
+  await a.waitForFunction(()=>window.capture.state==='running',null,{timeout:2500});
+  await state(a,'包间开麦');
+  await heard(b,true);
+  assert.equal(await a.evaluate(()=>window.requests),1);
+  console.log('PASS background music resumed under the same audible mic');
   for (const page of [a,b]) {
     assert.ok(await page.locator('.rv-bar').evaluate(bar=>{
       const header=document.querySelector('header').getBoundingClientRect();
@@ -465,8 +501,14 @@ async function simulated(a,b,invite) {
   await click(a,'同意并私聊');
   await state(a,'私聊安姐');
   assert.equal(await a.locator('.rv-mic').innerText(),'私聊安姐');
+  await musicPlaying('warmachine');
+  await command(b,'background.select',{trackId:'destroyer'});
+  await musicPlaying('destroyer');
+  calls[0].frames=0;
   await frames(calls[0]);
   await heard(b,false);
+  assert.equal(await a.evaluate(()=>window.requests),1);
+  console.log('PASS song change during private speech, listener still isolated');
   calls[0].answer('只给本人');
   await a.getByText('只给本人',{exact:true}).waitFor();
   assert.equal(await b.getByText('只给本人',{exact:true}).count(),0);

@@ -4,7 +4,7 @@ import { address, beginAdvice, guideAdvice, greetingText, companionOrder, compan
 import { icon } from './lounge-icons.js';
 import { activeShowSegment, songCaption } from './show-phase.js';
 import { createShowPlayer } from './show-player.js';
-import { mountBackgroundPlayer } from '../src/background-player.js';
+import { createMusicLevel, mountBackgroundPlayer } from '../src/background-player.js';
 import { createRoomClient } from '../src/room-client.js';
 import { activeToast, activeGreeting, announcementClip, nextCastBatch, arrivalMs, driveMs, hostessLines, introductions, invitedShow,
   guideSeatMs, tableService, selectablePresentation } from '../src/lounge-program.js';
@@ -286,7 +286,8 @@ export function mountLounge(root, guests, initial, onStatus, onLost, getTitle, e
   feedback.setAttribute('role', 'alert');
   left.append(guests);
   const musicPanel = element(right, 'section', 'lounge-sound');
-  const background = mountBackgroundPlayer(musicPanel, send, now, true);
+  const companionSpeech = createCompanionSpeech();
+  const background = mountBackgroundPlayer(musicPanel, send, now, true, companionSpeech.unlock);
   // Even a stalled renderer must not keep audio disabled indefinitely.
   const musicDeadline = setTimeout(background.resume, 30000);
   musicPanel.querySelector('summary').append(icon('info'));
@@ -314,11 +315,12 @@ export function mountLounge(root, guests, initial, onStatus, onLost, getTitle, e
   };
   const audio = new Audio();
   audio.preload = 'auto';
-  audio.volume = 0.55;
-  const companionSpeech = createCompanionSpeech();
-  let speechVolume = 0.8,
-    musicVolume = 0.55,
-    unlocked = false;
+  const present = key => scene.characterState(key) !== 'loading';
+  const player = createShowPlayer(audio, {
+    now, reportReady: data => send('show.audioReady', data), performerReady: present
+  });
+  const showLevel = createMusicLevel(audio, .55, companionSpeech.unlock, player.setMuted);
+  let speechVolume = 0.8, unlocked = false;
   const roomVoice = mountRoomVoice(micControls,{
     voice,entry,now,volume:()=>speechVolume,speech:companionSpeech
   });
@@ -329,10 +331,7 @@ export function mountLounge(root, guests, initial, onStatus, onLost, getTitle, e
     input.oninput = () => change(Number(input.value));
     return input;
   }
-  slider('演出音量', musicVolume, (v) => {
-    musicVolume = v;
-    audio.volume = v;
-  });
+  slider('演出音量', .55, showLevel.setVolume);
   slider('角色音量', speechVolume, (v) => {
     speechVolume = v;
     companionSpeech.setVolume(v);
@@ -352,10 +351,6 @@ export function mountLounge(root, guests, initial, onStatus, onLost, getTitle, e
   root.addEventListener('click', unlockRoomSpeech, { capture: true, once: true });
   header.addEventListener('click', unlockRoomSpeech, { capture: true, once: true });
   soundButton.onclick = unlock;
-  const present = key => scene.characterState(key) !== 'loading';
-  const player = createShowPlayer(audio, {
-    now, reportReady: data => send('show.audioReady', data), performerReady: present
-  });
   const scene = mountScene(viewport, {
     now,
     resolveShowSegment: player.phaseAt,
@@ -724,8 +719,9 @@ export function mountLounge(root, guests, initial, onStatus, onLost, getTitle, e
       !toast && !p && !pending &&
       !segment;
     roomVoice.update(snap);
-    background.update(self.journey === 'seated' ? snap.background : null, Boolean(snap.show || roomVoice.busy),
-      voice.speaking || roomVoice.naming);
+    const duckMusic = roomVoice.duckMusic;
+    showLevel.duck(duckMusic);
+    background.update(self.journey === 'seated' ? snap.background : null, Boolean(snap.show), duckMusic);
     player.update(snap.show?.id, segment, time);
     soundButton.hidden = !player.error;
     soundButton.textContent = player.error === 'permission' ? '播放演出声音' : '重试加载歌曲';

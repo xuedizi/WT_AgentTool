@@ -1,6 +1,6 @@
 {
   "name": "ktv-game",
-  "version": "0.1.43",
+  "version": "0.1.44",
   "private": true,
   "type": "module",
   "description": "真人客人与系统服务角色的轻量 3D 商务 KTV",

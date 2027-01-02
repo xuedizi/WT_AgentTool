@@ -1,8 +1,47 @@
 import { backgroundArtists, backgroundPlaylists, backgroundTracks } from './background-catalog.js';
 import { backgroundAt } from './background-timeline.js';
 
+// Some mobile players ignore volume writes. In that case use the room's
+// speaker context, with a separate gain from speech and no path to capture.
+export function createMusicLevel(audio, volume, outputContext, mute = value => { audio.muted = value; }) {
+  let ducked = false, gain, muteOnly = false;
+  function apply() {
+    const value = volume * (ducked ? .25 : 1);
+    if (muteOnly) return mute(ducked || !value);
+    if (gain) {
+      gain.gain.value = value;
+      return;
+    }
+    try {
+      audio.volume = value;
+      if (Math.abs(audio.volume - value) < .001) return;
+    } catch { /* Try Web Audio below. */ }
+    try {
+      const context = outputContext();
+      const node = context.createGain();
+      node.gain.value = value;
+      context.createMediaElementSource(audio).connect(node);
+      node.connect(context.destination);
+      gain = node;
+    } catch {
+      // No level control available. Do not let full-volume music drown out a call.
+      muteOnly = true;
+      mute(ducked || !value);
+    }
+  }
+  apply();
+  return {
+    setVolume(value) { volume = value; apply(); },
+    duck(value) {
+      if (ducked === value) return;
+      ducked = value;
+      apply();
+    }
+  };
+}
+
 // The room owns the timeline. Autoplay permission and volume belong to the device.
-export function mountBackgroundPlayer(root, send, now = Date.now, deferred = false) {
+export function mountBackgroundPlayer(root, send, now = Date.now, deferred = false, outputContext) {
   root.classList.add('background-player');
   root.hidden = true;
   root.innerHTML = `<details class="track-info">
@@ -38,8 +77,7 @@ export function mountBackgroundPlayer(root, send, now = Date.now, deferred = fal
   const details = find('.track-info'), title = find('[data-track]');
   const pauseButton = find('[data-pause]'), scope = find('[data-scope]');
   const audio = new Audio();
-  let gain=0.18, duck=1;
-  audio.volume = gain;
+  const music = createMusicLevel(audio, .18, outputContext);
   audio.preload = 'none';
   let anchor = null, loaded = '', muted = false, suspended = false, blocked = false;
   let version = 0, pending = false, sending = false;
@@ -107,8 +145,7 @@ export function mountBackgroundPlayer(root, send, now = Date.now, deferred = fal
     sync();
   };
   find('input').oninput = event => {
-    gain = Number(event.target.value) / 100;
-    audio.volume=gain*duck;
+    music.setVolume(Number(event.target.value) / 100);
     level.textContent = event.target.value + '%';
   };
   function controls() {
@@ -156,13 +193,9 @@ export function mountBackgroundPlayer(root, send, now = Date.now, deferred = fal
       deferred = false;
       sync();
     },
-    update(nextAnchor, foreground = false, speaking = false) {
-      const nextGain=speaking ? .25 : 1;
-      if (duck!==nextGain) {
-        duck=nextGain;
-        audio.volume=gain*duck;
-      }
-      const pause = foreground || nextAnchor?.pausedAt != null;
+    update(nextAnchor, show = false, duckMusic = false) {
+      music.duck(duckMusic);
+      const pause = show || nextAnchor?.pausedAt != null;
       if ((pause && !suspended) || (!nextAnchor && anchor)) halt();
       if (Boolean(anchor) !== Boolean(nextAnchor)) {
         root.hidden = !nextAnchor;

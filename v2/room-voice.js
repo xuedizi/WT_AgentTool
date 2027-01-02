@@ -41,11 +41,10 @@ export function mountRoomVoice(container,{voice,entry,volume,speech,now}) {
       input?.open ? '包间开麦 · 同房可听' : attending ? '已关麦 · 只听' : '未开麦';
     const blocked=context && context.state!=='running';
     let feedback=notice;
-    if (call?.listening && !call.public) {
-      if (blocked) feedback='通话音频已暂停，请点下方恢复';
-      else if (input.track.muted || !input.track.enabled) feedback='麦克风已静音，请检查输入设备';
-      else if (!(performance.now()<call.reconnectedUntil)) feedback=call.monitor?.hint(performance.now()) || notice;
-    }
+    if (input && blocked) feedback='通话音频已暂停，请点下方恢复';
+    else if (input && (input.track.muted || !input.track.enabled)) feedback='麦克风已静音，请检查输入设备';
+    else if (call?.listening && !call.public && !(performance.now()<call.reconnectedUntil))
+      feedback=call.monitor?.hint(performance.now()) || notice;
     const quick=input?.open && available && !call && !shared && !blocked && active() ? ownRole : null;
     const key=input?.open && !call && !shared && wake?.mode==='local' ? quick?.binding || 'hostess' : '';
     if (tipKey!==key) {
@@ -167,7 +166,6 @@ export function mountRoomVoice(container,{voice,entry,volume,speech,now}) {
         void context.close().catch(()=>{});
       }
       context=result.context;
-      if (context.state==='suspended') void context.resume().catch(()=>{});
       try { input=roomInput(result,()=>mute('麦克风已断开')); }
       catch (err) { result.stream.getTracks().forEach(t=>t.stop()); throw err; }
       source=input;
@@ -496,7 +494,7 @@ export function mountRoomVoice(container,{voice,entry,volume,speech,now}) {
     receive, update, choose, suspend,
     get available(){return available;},
     get busy(){return !!(call || shared);},
-    get naming(){return !!(wake?.speaking || wake?.retry);},
+    get duckMusic(){return !!(input || device || call || shared || voice.speaking);},
     setVolume(value) { call?.audio?.volume(value); shared?.audio?.volume(stageVolume()); },
     connection(fn) {
       send=fn;

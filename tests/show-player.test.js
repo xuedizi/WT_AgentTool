@@ -324,3 +324,19 @@ test('手动重载取消挂起的静音请求，原曲重新定位后才确认�
   tick(6600);
   assert.deepEqual(reports,[{showId:'show',trackId:'night'}]);
 });
+
+test('无法调节音量时，演出静音预加载期间开关麦只改变加载结束后的静音状态',()=>{
+  for (const muted of [true,false]) {
+    const {player,audio,tick}=fixture();
+    player.setMuted(!muted);
+    tick(0);
+    audio.readyState=audio.networkState=1;
+    tick(2800);
+    player.setMuted(muted);
+    assert.equal(audio.muted,true);
+    audio.readyState=3;
+    audio.currentTime=40;
+    audio.oncanplay();
+    assert.equal(audio.muted,muted);
+  }
+});

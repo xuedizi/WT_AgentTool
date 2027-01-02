@@ -188,3 +188,48 @@ test('接通确认前不采集角色分片，转接彻底清除旧处理器，�
   second(); local(); input.dispose();
   assert.equal(edges.size,0);
 });
+
+test('开麦时保留播放与采集，临时中断只恢复原上下文，后台或关麦后不重开',async t=>{
+  const session=Object.assign(new EventTarget(),{type:'auto',state:'active'});
+  const page={hidden:false};
+  for (const [key,value] of Object.entries({navigator:{audioSession:session},document:page})) {
+    const previous=Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{configurable:true,value});
+    t.after(()=>previous?Object.defineProperty(globalThis,key,previous):delete globalThis[key]);
+  }
+  let resumes=0;
+  const raw={readyState:'live',stop(){this.readyState='ended';}};
+  const output={stop(){}};
+  const stream={getAudioTracks:()=>[raw],getTracks:()=>[raw]};
+  const context=Object.assign(new EventTarget(),{
+    state:'running',
+    async resume(){resumes++;this.state='running';},
+    createMediaStreamSource:()=>({connect(){},disconnect(){}}),
+    createMediaStreamDestination:()=>({stream:{getAudioTracks:()=>[output]}})
+  });
+  const input=roomInput({context,stream},()=>assert.fail('unexpected track loss'));
+  assert.equal(session.type,'play-and-record');
+  input.gate(true);
+  context.state='suspended';
+  context.dispatchEvent(new Event('statechange'));
+  assert.equal(resumes,1);
+  assert.ok(input.open && output.enabled);
+  input.gate(false);
+  session.state=context.state='interrupted';
+  context.dispatchEvent(new Event('statechange'));
+  assert.equal(resumes,1);
+  session.state='active';
+  session.dispatchEvent(new Event('statechange'));
+  assert.equal(resumes,2);
+  assert.ok(raw.enabled && !output.enabled && !input.open);
+  page.hidden=true;
+  context.state='suspended';
+  context.dispatchEvent(new Event('statechange'));
+  assert.equal(resumes,2);
+  input.dispose();
+  assert.equal(session.type,'auto');
+  page.hidden=false;
+  session.dispatchEvent(new Event('statechange'));
+  context.dispatchEvent(new Event('statechange'));
+  assert.equal(resumes,2);
+});

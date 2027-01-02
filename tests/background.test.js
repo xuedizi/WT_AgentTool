@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mountBackgroundPlayer } from '../src/background-player.js';
+import { createMusicLevel, mountBackgroundPlayer } from '../src/background-player.js';
 import { backgroundTracks } from '../src/background-catalog.js';
 import { backgroundAt, firstBackground } from '../src/background-timeline.js';
 
@@ -62,7 +62,7 @@ test('曲目信息默认收起，暂停中换曲同步完整歌名、作者和�
   assert.equal(info.open, false);
 });
 
-test('手动暂停等待快照，失败可重试，选人和通话继续独立控制播放', async t => {
+test('手动暂停等待快照，失败可重试，选人和演出继续独立控制播放', async t => {
   const commands = [];
   const request = Promise.withResolvers();
   const {player, audio, nodes, clock} = playerFixture(t, type => {
@@ -129,7 +129,7 @@ for (const manual of [true,false]) {
     assert.equal(nodes.progress.value, 4000 / backgroundTracks[0].durationMs);
     assert.match(nodes['[data-scope]'].textContent, /选人中/);
     player.update(firstBackground(clock.now-4000), true);
-    assert.equal(audio.paused, true, '语音中保持本机暂停');
+    assert.equal(audio.paused, true, '演出中保持本机暂停');
     player.update(firstBackground(clock.now-4000));
     assert.equal(audio.paused, false);
     assert.equal(audio.currentTime, 4);
@@ -159,4 +159,43 @@ test('点名时仅压低本机背景音乐，结束后恢复用户指定音量�
   player.update(anchor,false,true);
   player.update(anchor);
   assert.equal(audio.volume,0);
+});
+
+test('设备忽略或拒绝媒体音量时，背景音乐只通过独立增益送到扬声器',()=>{
+  for (const throws of [false,true]) {
+    const audio={get volume(){return 1;},set volume(value){if (throws) throw Error('unsupported');}};
+    const speakers={}, edges=[];
+    const gain={gain:{},connect:target=>edges.push(target)};
+    const context={
+      destination:speakers,
+      createGain:()=>gain,
+      createMediaElementSource:element=>{assert.equal(element,audio);return {connect:target=>edges.push(target)};}
+    };
+    const level=createMusicLevel(audio,.4,()=>context);
+    assert.equal(gain.gain.value,.4);
+    level.duck(true);
+    assert.equal(gain.gain.value,.1);
+    level.setVolume(.28);
+    assert.equal(gain.gain.value,.07);
+    level.duck(false);
+    assert.equal(gain.gain.value,.28);
+    level.setVolume(0);
+    level.duck(true);
+    assert.equal(gain.gain.value,0);
+    assert.deepEqual(edges,[gain,speakers]);
+  }
+});
+
+test('无法调节媒体音量也没有 Web Audio 时，只在通话或零音量时静音',()=>{
+  const audio={get volume(){return 1;}};
+  const level=createMusicLevel(audio,.18);
+  level.duck(true);
+  assert.equal(audio.muted,true);
+  level.setVolume(1);
+  level.duck(false);
+  assert.equal(audio.muted,false);
+  level.setVolume(0);
+  level.duck(true);
+  level.duck(false);
+  assert.equal(audio.muted,true);
 });

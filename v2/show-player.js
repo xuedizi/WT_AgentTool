@@ -3,6 +3,11 @@ import { showPhase } from './show-phase.js';
 // The room owns the choreography clock. Each browser prepares and seeks its own media.
 export function createShowPlayer(audio, { now, reportReady, performerReady = () => true }) {
   let current = null;
+  function setMuted(value) {
+    // During silent preload only change the state to restore afterwards.
+    if (current?.warmup) current.warmup.muted = value;
+    else audio.muted = value;
+  }
   function endWarmup(run) {
     if (!run.warmup) return;
     audio.pause();
@@ -142,5 +147,5 @@ export function createShowPlayer(audio, { now, reportReady, performerReady = () 
     const state = phaseAt(segment, time);
     return state && { ...state, danceAt: state.phase === 'dance' ? segment.danceAt : state.stageAt };
   }
-  return { update, phaseAt, view, retry, dispose: stop, get error() { return current?.error; } };
+  return { update, phaseAt, view, retry, setMuted, dispose: stop, get error() { return current?.error; } };
 }
