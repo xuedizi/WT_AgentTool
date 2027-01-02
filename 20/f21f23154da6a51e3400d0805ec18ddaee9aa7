@@ -1,0 +1,74 @@
+tests/show-player.test.js
+  s_f2efd1580ba467::t_030616f94e44d1 327-342
+docs/02-product/邀约与演出.md
+  s_f2efd1580ba467::t_f3412fec7a73b9 65
+tests/background.test.js
+  s_f2efd1580ba467::t_a839e5eb9be677 3,65,132,164
+  s_f2efd1580ba467::t_030616f94e44d1 188-201
+  s_f2efd1580ba467::t_d6a0db4001acc3 163,165-187
+v2/companion-speech.js
+  s_f2efd1580ba467::t_a9aca8768daa4f 116
+tests/room-names.test.js
+  s_f2efd1580ba467::t_2c1cdb85911a50 191-235
+scripts/v2-room-voice-smoke.mjs
+  s_f2efd1580ba467::t_95860c134b60eb 133-134,143-144,200,361,364-370
+  s_f2efd1580ba467::t_5496ab6c6dd4c3 139,362-363
+  s_f2efd1580ba467::t_3be30fa2c5eff8 135-138,140-142,445-448,454-457,505,507,510-511
+  s_f2efd1580ba467::t_f9da24e6fb672f 206-207,449-453,504,506
+docs/README.md
+  s_f2efd1580ba467::t_cdd96884a9cb69 3
+v2/room-voice.js
+  s_f2efd1580ba467::t_6cd0d5d70d7116 44-47,497
+docs/02-product/PR-VOICE-01-包厢连麦与角色对话.md
+  s_f2efd1580ba467::t_68a56d34a1f110 3,53
+CHANGELOG.md
+  s_f2efd1580ba467::t_de68cc44c6e3be 3
+  s_f2efd1580ba467::t_62c7f4d9e88d26 4-7
+v2/show-player.js
+  s_f2efd1580ba467::t_b0f2ae4b1e5571 6-10,150
+docs/02-product/点歌与演唱.md
+  s_f2efd1580ba467::t_68a56d34a1f110 13
+  s_f2efd1580ba467::t_f3412fec7a73b9 14-18,29
+v2/lounge.js
+  s_f2efd1580ba467::t_ae9b85cb9a11bb 724
+  s_f2efd1580ba467::t_c261f287fd1fc4 7,289-290,323,334,722-723
+  s_f2efd1580ba467::t_0eb9eef00feb61 318-322
+v2/room-audio.js
+  s_f2efd1580ba467::t_00877834d1b3f1 6,8,20
+  s_f2efd1580ba467::t_b60eaef9634d28 1-5,7,9-19,21-31,43,88
+src/background-player.js
+  s_f2efd1580ba467::t_4f028447b57abc 4-5,8-9,11-27,30-42,44,80,148,196-198
+  s_f2efd1580ba467::t_690fe4ea4d1481 6-7,10,28-29
+docs/02-product/产品总体需求.md
+  s_f2efd1580ba467::t_f3412fec7a73b9 30
+package.json
+  s_f2efd1580ba467::t_de68cc44c6e3be 3
+docs/09-testing/发布验收.md
+  s_f2efd1580ba467::t_f3412fec7a73b9 6,8-10
+  s_f2efd1580ba467::t_da397c0812f632 7
+  s_f2efd1580ba467::t_68a56d34a1f110 3-5,11-15
+docs/07-architecture/实时媒体.md
+  s_f2efd1580ba467::t_f3412fec7a73b9 8,10-12
+  s_f2efd1580ba467::t_da397c0812f632 9
+  s_f2efd1580ba467::t_68a56d34a1f110 7,25
+README.md
+  s_f2efd1580ba467::t_cdd96884a9cb69 19,37
+package-lock.json
+  s_f2efd1580ba467::t_355b49ce66344c 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "20f21f23154da6a51e3400d0805ec18ddaee9aa7",
+  "prompts": {},
+  "sessions": {
+    "s_f2efd1580ba467": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d454-3e74-7742-96e2-9b74a5538f75",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "tinkerxi <tinkerxi@tinnove.com.cn>"
+    }
+  }
+}
