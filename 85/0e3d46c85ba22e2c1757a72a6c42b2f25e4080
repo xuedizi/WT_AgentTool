@@ -1,0 +1,19 @@
+README.md
+  s_62187bd5891edc::t_37e27c62d8662f 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "850e3d46c85ba22e2c1757a72a6c42b2f25e4080",
+  "prompts": {},
+  "sessions": {
+    "s_62187bd5891edc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d3e7-48df-7062-bad5-bc6c01b375b3",
+        "model": "unknown"
+      },
+      "human_author": "tinkerxi <tinkerxi@tinnove.com.cn>"
+    }
+  }
+}
