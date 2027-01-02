@@ -51,6 +51,36 @@ print('公网首页、包厢入口、前端模块及场景清单与部署包一�
 PY
 }
 
+retain_release() {
+  python3 - "$archive" "$version" <<'PY'
+import os, re, sys
+from pathlib import Path
+
+bundle, version = Path(sys.argv[1]), sys.argv[2]
+directory = Path('work/releases')
+current = tuple(map(int, version.split('.')))
+
+# Keep the verified bytes under both names before removing any previous release.
+for name in ('ktv-demo.tar.gz', f'ktv-demo-{version}.tar.gz'):
+    target = directory / name
+    try:
+        os.link(bundle, target)
+    except FileExistsError:
+        if target.is_symlink() or not target.samefile(bundle):
+            sys.exit(f'{target} 已指向其他文件，跳过清理。')
+
+removed = 0
+for entry in directory.iterdir():
+    match = re.fullmatch(r'ktv-demo-([0-9]+\.[0-9]+\.[0-9]+)\.tar\.gz', entry.name)
+    if not match or tuple(map(int, match[1].split('.'))) >= current:
+        continue
+    if not entry.is_symlink() and entry.is_file():
+        entry.unlink(missing_ok=True)
+        removed += 1
+print(f'本地保留部署包 {version}，已清理 {removed} 个旧版本包。')
+PY
+}
+
 case "${1:-publish}" in
   setup) setup; exit ;;
   status) "${release_ssh[@]}" status; exit ;;
@@ -65,12 +95,17 @@ if [[ "$mode" == publish ]] && grep -Eq '^## 未发布[[:space:]]*$' CHANGELOG.m
   npm test
   sh deploy/aliyun/package.sh
 fi
+version=$(node -p "require('./package.json').version")
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo '项目版本号格式错误' >&2; exit 1; }
+if [[ ! -e "$archive" ]]; then
+  archive="work/releases/ktv-demo-$version.tar.gz"
+fi
+[[ -f "$archive" && ! -L "$archive" ]] || { echo "部署包缺失或不是普通文件 $archive" >&2; exit 1; }
 # package.sh replaces the archive by rename. Pin the checked bytes through upload and verification.
 pinned=$(mktemp -d work/releases/.publish.XXXXXXXX)
 trap 'rm -rf "$pinned"' EXIT
 ln "$archive" "$pinned/bundle.tar.gz"
 archive="$pinned/bundle.tar.gz"
-version=$(node -p "require('./package.json').version")
 packed=$(tar -xOzf "$archive" ktv-demo/app/package.json | node -p "JSON.parse(require('fs').readFileSync(0)).version")
 [[ "$packed" == "$version" ]] || { echo '部署包与项目版本不一致' >&2; exit 1; }
 if [[ "$mode" == publish && "$online" != "$version" ]]; then
@@ -81,3 +116,6 @@ online=$("${release_ssh[@]}" status)
 [[ "$online" == "$version" ]] || { echo "线上版本 $online 与目标 $version 不一致" >&2; exit 1; }
 verify_public
 echo "阿里云线上版本 $online"
+if [[ "$mode" == publish ]]; then
+  retain_release || echo '线上发布已成功，本地部署包清理未完成。' >&2
+fi
